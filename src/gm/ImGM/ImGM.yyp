@@ -37,7 +37,7 @@
   "isEcma":false,
   "LibraryEmitters":[],
   "MetaData":{
-    "IDEVersion":"2026.100.0.1149",
+    "IDEVersion":"2026.100.0.1199",
   },
   "name":"ImGM",
   "resources":[
@@ -52,6 +52,7 @@
     {"id":{"name":"rm_init","path":"rooms/rm_init/rm_init.yy",},},
     {"id":{"name":"rm_main","path":"rooms/rm_main/rm_main.yy",},},
     {"id":{"name":"rm_tests","path":"rooms/rm_tests/rm_tests.yy",},},
+    {"id":{"name":"__ImGM_exports","path":"scripts/__ImGM_exports/__ImGM_exports.yy",},},
     {"id":{"name":"__ImGM","path":"scripts/__ImGM/__ImGM.yy",},},
     {"id":{"name":"buffer_from_bin_file","path":"scripts/buffer_from_bin_file/buffer_from_bin_file.yy",},},
     {"id":{"name":"ImExtFileDialog","path":"scripts/ImExtFileDialog/ImExtFileDialog.yy",},},

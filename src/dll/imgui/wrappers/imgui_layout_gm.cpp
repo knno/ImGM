@@ -142,6 +142,12 @@ GMFUNC(__imgui_set_cursor_pos_y) {
 	Result.kind = VALUE_UNDEFINED;
 }
 
+GMFUNC(__imgui_set_nav_cursor_visible) {
+	bool visible = YYGetBool(arg, 0);
+	ImGui::SetNavCursorVisible(visible);
+	Result.kind = VALUE_UNDEFINED;
+}
+
 GMFUNC(__imgui_get_text_line_height) {
 	Result.kind = VALUE_REAL;
 	Result.val = ImGui::GetTextLineHeight();

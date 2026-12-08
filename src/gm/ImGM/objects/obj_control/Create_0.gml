@@ -24,7 +24,7 @@ if ini_filename != "" {
 global.use_imgui_input = not (ImGui.__GFlags & ImGuiGFlags.RENDERER_GM); // Default usage. Use imgui input if renderer is not GM
 
 /// Optional: ImGui fonts: whether to load Japanese glyphs.
-global.font_load_japanese = false;
+global.font_load_japanese = true;
 
 /// ImGui fonts: some glyphs ranges to use with fonts.
 global.glyph_ranges = {

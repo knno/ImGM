@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"__ImGM_exports",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"__ImGM_exports",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/ImGM/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

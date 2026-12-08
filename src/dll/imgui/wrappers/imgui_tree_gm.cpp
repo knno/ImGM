@@ -62,3 +62,19 @@ GMFUNC(__imgui_collapsing_header) {
 	Result.kind = VALUE_REAL;
 	Result.val = ((visible << 1) | static_cast<int>(ret)) & mask;
 }
+
+GMFUNC(__imgui_tree_node_get_open) {
+	ImGuiID storage_id = YYGetUint32(arg, 0);
+
+	Result.kind = VALUE_BOOL;
+	Result.val = ImGui::TreeNodeGetOpen(storage_id);
+}
+
+
+GMFUNC(__imgui_set_next_item_storage_id) {
+	GMOVERRIDE(SetNextItemStorageID)
+	ImGuiID storage_id = YYGetUint32(arg, 0);
+	ImGui::SetNextItemStorageID(storage_id);
+
+	Result.kind = VALUE_UNDEFINED;
+}

@@ -263,7 +263,17 @@ GMFUNC(__imgui_mouse_wheel) {
 /**
  * @private
  */
-GMFUNC(__imgui_mouse_cursor) {
+GMFUNC(__imgui_get_mouse_cursor) {
 	Result.kind = VALUE_REAL;
 	Result.val = ImGui::GetMouseCursor();
+}
+
+/**
+ * @private
+ */
+GMFUNC(__imgui_set_mouse_cursor) {
+	ImGuiMouseCursor cursor_type = YYGetReal(arg, 0);
+	ImGui::SetMouseCursor(cursor_type);
+
+	Result.kind = VALUE_UNDEFINED;
 }

@@ -170,6 +170,30 @@ GMFUNC(__imgui_is_mouse_released) {
 	}
 }
 
+GMFUNC(__imgui_is_mouse_released_with_delay) {
+	RValue* button = &arg[0];
+	GMHINT(ImGuiMouseButton);
+	ImGuiMouseButton final_button = (ImGuiMouseButton)button->asReal();
+	float delay = YYGetFloat(arg, 1);
+
+	Result.kind = VALUE_BOOL;
+	Result.val = ImGui::IsMouseReleasedWithDelay(final_button, delay);
+}
+
+GMFUNC(__imgui_get_item_clicked_count_with_single_click_delay) {
+	RValue* button = &arg[0];
+	GMHINT(ImGuiMouseButton);
+	ImGuiMouseButton final_button = (ImGuiMouseButton)button->asReal();
+	RValue* delay = &arg[1];
+
+	Result.kind = VALUE_REAL;
+	if (delay->kind == VALUE_UNDEFINED) {
+		Result.val = ImGui::GetItemClickedCountWithSingleClickDelay(final_button);
+	} else {
+		Result.val = ImGui::GetItemClickedCountWithSingleClickDelay(final_button, (float)delay->asReal());
+	}
+}
+
 GMFUNC(__imgui_is_mouse_double_clicked) {
 	RValue* button = &arg[0];
 	GMHINT(ImGuiMouseButton);

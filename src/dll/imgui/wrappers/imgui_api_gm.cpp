@@ -26,6 +26,34 @@ GMFUNC(__imgui_set_current_context) {
 	Result.kind = VALUE_UNDEFINED;
 }
 
+GMFUNC(__imgui_debug_log) {
+	const char* fmt = YYGetString(arg, 0);
+
+	ImGui::DebugLog(fmt);
+	Result.kind = VALUE_UNDEFINED;
+}
+
+GMFUNC(__imgui_debug_start_item_picker) {
+	ImGui::DebugStartItemPicker();
+	Result.kind = VALUE_UNDEFINED;
+}
+
+GMFUNC(__imgui_debug_flash_style_color) {
+	ImGuiCol idx = YYGetReal(arg, 0);
+
+	ImGui::DebugFlashStyleColor(idx);
+	Result.kind = VALUE_UNDEFINED;
+}
+
+GMFUNC(__imgui_debug_text_encoding) {
+	const char* text = YYGetString(arg, 0);
+
+	ImGui::DebugTextEncoding(text);
+	Result.kind = VALUE_UNDEFINED;
+}
+
+
+
 GMFUNC(__imgui_show_demo_window) {
 	bool open = YYGetBool(arg, 0);
 	GMDEFAULT(undefined);
@@ -70,6 +98,23 @@ GMFUNC(__imgui_show_debug_log_window) {
 	}
 
 	ImGui::ShowDebugLogWindow(p_open);
+	Result.kind = VALUE_BOOL;
+	Result.val = open;
+}
+
+GMFUNC(__imgui_show_id_stack_tool_window) {
+	GMOVERRIDE(ShowIDStackToolWindow)
+	bool open = YYGetBool(arg, 0);
+	GMDEFAULT(undefined)
+
+	bool* p_open = &open;
+	if (!open) {
+		if ((&arg[0])->kind == VALUE_UNDEFINED) {
+			p_open = nullptr;
+		}
+	}
+
+	ImGui::ShowIDStackToolWindow(p_open);
 	Result.kind = VALUE_BOOL;
 	Result.val = open;
 }
@@ -201,6 +246,11 @@ GMFUNC(__imgui_is_item_clicked) {
 
 	Result.kind = VALUE_BOOL;
 	Result.val = ImGui::IsItemClicked(mouse_button);
+}
+
+GMFUNC(__imgui_is_item_disabled) {
+	Result.kind = VALUE_BOOL;
+	Result.val = ImGui::IsItemDisabled();
 }
 
 GMFUNC(__imgui_is_item_visible) {
@@ -356,35 +406,11 @@ GMFUNC(__imgui_calc_text_height) {
 	Result.val = ImGui::CalcTextSize(text, NULL, hide_text_after_double_hash, wrap_width).y;
 }
 
-GMFUNC(__imgui_push_allow_keyboard_focus) {
-	bool allow_keyboard_focus = YYGetBool(arg, 0);
-
-	ImGui::PushTabStop(allow_keyboard_focus);
-	Result.kind = VALUE_UNDEFINED;
-}
-
-GMFUNC(__imgui_pop_allow_keyboard_focus) {
-	ImGui::PopTabStop();
-	Result.kind = VALUE_UNDEFINED;
-}
-
 GMFUNC(__imgui_set_keyboard_focus_here) {
 	int offset = static_cast<int>(YYGetReal(arg, 0));
 	GMDEFAULT(0);
 
 	ImGui::SetKeyboardFocusHere(offset);
-	Result.kind = VALUE_UNDEFINED;
-}
-
-GMFUNC(__imgui_push_button_repeat) {
-	bool repeat = YYGetBool(arg, 0);
-
-	ImGui::PushButtonRepeat(repeat);
-	Result.kind = VALUE_UNDEFINED;
-}
-
-GMFUNC(__imgui_pop_button_repeat) {
-	ImGui::PopButtonRepeat();
 	Result.kind = VALUE_UNDEFINED;
 }
 
@@ -430,6 +456,18 @@ GMFUNC(__imgui_want_save_ini_settings) {
 
 	Result.kind = VALUE_BOOL;
 	Result.val = io.WantSaveIniSettings;
+}
+
+GMFUNC(__imgui_set_clipboard_text) {
+	const char* text = YYGetString(arg, 0);
+	ImGui::SetClipboardText(text);
+
+	Result.kind = VALUE_UNDEFINED;
+}
+
+GMFUNC(__imgui_get_clipboard_text) {
+	Result.kind = VALUE_STRING;
+	YYCreateString(&Result, ImGui::GetClipboardText());
 }
 
 GMFUNC(__imgui_load_ini_settings_from_disk) {

@@ -131,21 +131,6 @@ function ImGui() constructor {
 	}
 
 	/**
-	 * @function BeginChildFrame
-	 * @context ImGui
-	 * @desc ImGM custom wrapper for `ImGui`.
-	 *
-	 * @param {Real} _id
-	 * @param {Real} [width=0]
-	 * @param {Real} [height=0]
-	 * @param {Enum.ImGuiWindowFlags} [flags=ImGuiWindowFlags.None]
-	 * @return {Bool}
-	 */
-	static BeginChildFrame = function(_id, width=0, height=0, flags=ImGuiWindowFlags.None) {
-		return __imgui_begin_child_frame(_id, width, height, flags);
-	}
-
-	/**
 	 * @function BeginCombo
 	 * @context ImGui
 	 * @desc ImGM wrapper for `ImGui`.
@@ -719,6 +704,53 @@ function ImGui() constructor {
 	 */
 	static CreateMultiSelectBasicStorage = function(yystruct) {
 		return __imgui_create_multi_select_basic_storage(yystruct);
+	}
+
+	/**
+	 * @function DebugFlashStyleColor
+	 * @context ImGui
+	 * @desc ImGM wrapper for `ImGui`.
+	 *
+	 * @param {Real} idx
+	 * @return {Undefined}
+	 */
+	static DebugFlashStyleColor = function(idx) {
+		return __imgui_debug_flash_style_color(idx);
+	}
+
+	/**
+	 * @function DebugLog
+	 * @context ImGui
+	 * @desc ImGM wrapper for `ImGui`.
+	 *
+	 * @param {String} fmt
+	 * @return {Undefined}
+	 */
+	static DebugLog = function(fmt) {
+		return __imgui_debug_log(fmt);
+	}
+
+	/**
+	 * @function DebugStartItemPicker
+	 * @context ImGui
+	 * @desc ImGM wrapper for `ImGui`.
+	 *
+	 * @return {Undefined}
+	 */
+	static DebugStartItemPicker = function() {
+		return __imgui_debug_start_item_picker();
+	}
+
+	/**
+	 * @function DebugTextEncoding
+	 * @context ImGui
+	 * @desc ImGM wrapper for `ImGui`.
+	 *
+	 * @param {String} text
+	 * @return {Undefined}
+	 */
+	static DebugTextEncoding = function(text) {
+		return __imgui_debug_text_encoding(text);
 	}
 
 	/**
@@ -1861,17 +1893,6 @@ function ImGui() constructor {
 	}
 
 	/**
-	 * @function EndChildFrame
-	 * @context ImGui
-	 * @desc ImGM custom wrapper for `ImGui`.
-	 *
-	 * @return {Undefined}
-	 */
-	static EndChildFrame = function() {
-		return __imgui_end_child_frame();
-	}
-
-	/**
 	 * @function EndCombo
 	 * @context ImGui
 	 * @desc ImGM wrapper for `ImGui`.
@@ -2086,6 +2107,17 @@ function ImGui() constructor {
 	 */
 	static GetBackgroundDrawList = function(viewport=undefined) {
 		return __imgui_get_background_draw_list(viewport);
+	}
+
+	/**
+	 * @function GetClipboardText
+	 * @context ImGui
+	 * @desc ImGM wrapper for `ImGui`.
+	 *
+	 * @return {String}
+	 */
+	static GetClipboardText = function() {
+		return __imgui_get_clipboard_text();
 	}
 
 	/**
@@ -2367,6 +2399,20 @@ function ImGui() constructor {
 	 */
 	static GetID = function(str_id) {
 		return __imgui_get_id(str_id);
+	}
+
+	/**
+	 * @function GetItemClickedCountWithSingleClickDelay
+	 * @context ImGui
+	 * @desc ImGM wrapper for `ImGui`.
+	 * [BETA] building block for disambiguation between single-click and double-click. Returns 1 on single-click but delayed by io.MouseSingleClickDelay after mouse release. Returns 2+ on double-click or repeated clicks.
+	 *
+	 * @param {ImGuiMouseButton} button
+	 * @param {Any} delay
+	 * @return {Real}
+	 */
+	static GetItemClickedCountWithSingleClickDelay = function(button, delay) {
+		return __imgui_get_item_clicked_count_with_single_click_delay(button, delay);
 	}
 
 	/**
@@ -3273,6 +3319,18 @@ function ImGui() constructor {
 	}
 
 	/**
+	 * @function IsItemDisabled
+	 * @context ImGui
+	 * @desc ImGM wrapper for `ImGui`.
+	 * is the last item disabled? (e.g. typically in a BeginDisabled()/EndDisabled() block)
+	 *
+	 * @return {Bool}
+	 */
+	static IsItemDisabled = function() {
+		return __imgui_is_item_disabled();
+	}
+
+	/**
 	 * @function IsItemEdited
 	 * @context ImGui
 	 * @desc ImGM wrapper for `ImGui`.
@@ -3502,6 +3560,20 @@ function ImGui() constructor {
 	 */
 	static IsMouseReleased = function(button, owner_id=undefined) {
 		return __imgui_is_mouse_released(button, owner_id);
+	}
+
+	/**
+	 * @function IsMouseReleasedWithDelay
+	 * @context ImGui
+	 * @desc ImGM wrapper for `ImGui`.
+	 * delayed mouse release. Use sparingly. Prefer higher-level helper GetItemClickedCountWithSingleClickDelay(). Generally used with 'delay >= io.MouseDoubleClickTime' + combined with a 'io.MouseClickedLastCount==1' test.
+	 *
+	 * @param {ImGuiMouseButton} button
+	 * @param {Real} delay
+	 * @return {Bool}
+	 */
+	static IsMouseReleasedWithDelay = function(button, delay) {
+		return __imgui_is_mouse_released_with_delay(button, delay);
 	}
 
 	/**
@@ -4295,6 +4367,19 @@ function ImGui() constructor {
 	}
 
 	/**
+	 * @function SetClipboardText
+	 * @context ImGui
+	 * @desc ImGM wrapper for `ImGui`.
+	 * Settings/.Ini Utilities
+	 *
+	 * @param {String} text
+	 * @return {Undefined}
+	 */
+	static SetClipboardText = function(text) {
+		return __imgui_set_clipboard_text(text);
+	}
+
+	/**
 	 * @function SetColorEditOptions
 	 * @context ImGui
 	 * @desc ImGM wrapper for `ImGui`.
@@ -4469,6 +4554,19 @@ function ImGui() constructor {
 	}
 
 	/**
+	 * @function SetNavCursorVisible
+	 * @context ImGui
+	 * @desc ImGM wrapper for `ImGui`.
+	 * alter visibility of keyboard/gamepad cursor. by default: show when using an arrow key, hide when clicking with mouse.
+	 *
+	 * @param {Bool} _visible
+	 * @return {Undefined}
+	 */
+	static SetNavCursorVisible = function(_visible) {
+		return __imgui_set_nav_cursor_visible(_visible);
+	}
+
+	/**
 	 * @function SetNextFrameWantCaptureKeyboard
 	 * @context ImGui
 	 * @desc ImGM wrapper for `ImGui`.
@@ -4544,6 +4642,18 @@ function ImGui() constructor {
 	 */
 	static SetNextItemShortcut = function(key_chord, flags) {
 		return __imgui_set_next_item_shortcut(key_chord, flags);
+	}
+
+	/**
+	 * @function SetNextItemStorageID
+	 * @context ImGui
+	 * @desc ImGM custom wrapper for `ImGui`.
+	 *
+	 * @param {Real} storage_id
+	 * @return {Undefined}
+	 */
+	static SetNextItemStorageID = function(storage_id) {
+		return __imgui_set_next_item_storage_id(storage_id);
 	}
 
 	/**
@@ -4994,7 +5104,7 @@ function ImGui() constructor {
 	 * @return {Bool}
 	 */
 	static ShowIDStackToolWindow = function(open=undefined) {
-		return __imgui_show_stack_tool_window(open);
+		return __imgui_show_id_stack_tool_window(open);
 	}
 
 	/**
@@ -5650,6 +5760,19 @@ function ImGui() constructor {
 	}
 
 	/**
+	 * @function TreeNodeGetOpen
+	 * @context ImGui
+	 * @desc ImGM wrapper for `ImGui`.
+	 * retrieve tree node open/close state.
+	 *
+	 * @param {Real} storage_id
+	 * @return {Bool}
+	 */
+	static TreeNodeGetOpen = function(storage_id) {
+		return __imgui_tree_node_get_open(storage_id);
+	}
+
+	/**
 	 * @function TreePop
 	 * @context ImGui
 	 * @desc ImGM wrapper for `ImGui`.
@@ -5976,7 +6099,6 @@ function ImGui() constructor {
 		AllowOverlap = 1 << 4,
 		Highlight = 1 << 5,
 		SelectOnNav = 1 << 6,
-		DontClosePopups = ImGuiSelectableFlags.NoAutoClosePopups,
 	}
 
 	/**
@@ -6152,6 +6274,7 @@ function ImGui() constructor {
 		Right = 1,
 		Up = 2,
 		Down = 3,
+		COUNT = 4,
 	}
 
 	/**
@@ -6294,9 +6417,6 @@ function ImGui() constructor {
 		NavWindowingDimBg,
 		ModalWindowDimBg,
 		COUNT,
-		TabActive = ImGuiCol.TabSelected,
-		TabUnfocused = ImGuiCol.TabDimmed,
-		TabUnfocusedActive = ImGuiCol.TabDimmedSelected,
 		NavHighlight = ImGuiCol.NavCursor,
 	}
 
@@ -6686,6 +6806,7 @@ function ImGui() constructor {
 		RoundCornersBottom = ImDrawFlags.RoundBottom,
 		RoundCornersLeft = ImDrawFlags.RoundLeft,
 		RoundCornersRight = ImDrawFlags.RoundRight,
+		RoundCornersMask_ = ImDrawFlags.RoundMask_,
 	}
 
 	/**
@@ -6947,8 +7068,8 @@ function ImGui() constructor {
                 if (__state.Engine.Window.MouseWheelUp()) __imgui_mouse_wheel(0, 1);
                 else if (__state.Engine.Window.MouseWheelDown()) __imgui_mouse_wheel(0, -1);
 
-                var _cursor = __imgui_mouse_cursor();
-                if (_cursor != __cursorPrev) {
+                var _cursor = __imgui_get_mouse_cursor();
+			if (_cursor != __cursorPrev) {
                     __state.Engine.Window.SetCursor(ImGui.__cursorMapping[_cursor + 1]);
                     __cursorPrev = _cursor;
                 }

@@ -26,6 +26,7 @@
 
 // NOTE: Modified for ImGM
 
+// #define IFD_USE_SYSTEM_THEME
 #if defined(_WIN32)
 #if defined(_MSC_VER)
 #ifndef _CRT_SECURE_NO_WARNINGS
@@ -56,23 +57,32 @@
 #define STB_IMAGE_IMPLEMENTATION
 #endif
 
-#include "./libs/stb/stb_image.h"
+#ifndef STB_IMAGE_WRITE_IMPLEMENTATION
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#endif
 
-#if ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
+#include "./libs/stb/stb_image.h"
+#include "./libs/stb/stb_image_write.h"
+
+#if (((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun)) && defined(IFD_USE_SYSTEM_THEME))
 #include <lunasvg.h>
 #endif
 
-#ifdef _WIN32
+#if defined(_WIN32)
 #include <windows.h>
+#if defined(IFD_USE_SYSTEM_THEME)
 #include <shellapi.h>
+#endif
 #include <lmcons.h>
+#if defined(IFD_USE_SYSTEM_THEME)
 #if defined(_MSC_VER)
-#pragma comment(lib, "Shell32.lib")
+#pragma comment(lib, "shell32.lib")
+#endif
 #endif
 #else
 #if (defined(__MACH__) && defined(__APPLE__))
 #include <AppKit/AppKit.h>
-#elif ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
+#elif (((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun)) && defined(IFD_USE_SYSTEM_THEME))
 #include <gio/gio.h>
 #include <gtk/gtk.h>
 #endif
@@ -85,14 +95,14 @@
 #define DEFAULT_ICON_SIZE 32
 #define PI 3.141592f
 
-#if ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
+#if (((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun)) && defined(IFD_USE_SYSTEM_THEME))
 using namespace lunasvg;
 #endif
 
 struct HumanReadable {
   std::uintmax_t size{};
   private: friend
-  std::ostream& operator<<(std::ostream& os, HumanReadable hr) {
+  std::ostream &operator<<(std::ostream &os, HumanReadable hr) {
     int i{};
     double mantissa = (double)hr.size;
     for (; mantissa >= 1024.; mantissa /= 1024., ++i) { }
@@ -112,7 +122,7 @@ namespace ifd {
     GetFileAttributesW(path.wstring().c_str()) && GetLastError() != ERROR_FILE_NOT_FOUND);
     #else
     std::error_code ec;
-    return (!path.u8string().empty() && path.is_absolute() && ghc::filesystem::exists(path, ec));
+    return (!path.string().empty() && path.is_absolute() && ghc::filesystem::exists(path, ec));
     #endif
   }
 
@@ -124,7 +134,7 @@ namespace ifd {
     path.wstring()[1] == L':'));
     #else
     std::error_code ec;
-    return (!path.u8string().empty() && path.u8string()[0] == '/');
+    return (!path.string().empty() && path.string()[0] == '/');
     #endif
   }
 
@@ -536,6 +546,12 @@ namespace ifd {
         ngs::fs::file_text_close(fd);
       }
     }
+    stbi_write_png((configPath.string() + "\\file_icon.png").c_str(), 32, 32, 4, (const void *)&file_icon[0], 32 * 4);
+    stbi_write_png((configPath.string() + "\\folder_icon.png").c_str(), 32, 32, 4, (const void *)&folder_icon[0], 32 * 4);
+    if (ngs::fs::environment_get_variable("IMGUI_FILE_ICON").empty())
+      ngs::fs::environment_set_variable("IMGUI_FILE_ICON", configPath.string() + "\\file_icon.png");
+    if (ngs::fs::environment_get_variable("IMGUI_FOLDER_ICON").empty())
+      ngs::fs::environment_set_variable("IMGUI_FOLDER_ICON", configPath.string() + "\\folder_icon.png");
 
     // This PC
     FileTreeNode *thisPC = new FileTreeNode(IFD_THIS_PC);
@@ -597,6 +613,12 @@ namespace ifd {
         ngs::fs::file_text_close(fd);
       }
     }
+    stbi_write_png((configPath.string() + "/file_icon.png").c_str(), 32, 32, 4, (const void *)&file_icon[0], 32 * 4);
+    stbi_write_png((configPath.string() + "/folder_icon.png").c_str(), 32, 32, 4, (const void *)&folder_icon[0], 32 * 4);
+    if (ngs::fs::environment_get_variable("IMGUI_FILE_ICON").empty())
+      ngs::fs::environment_set_variable("IMGUI_FILE_ICON", configPath.string() + "/file_icon.png");
+    if (ngs::fs::environment_get_variable("IMGUI_FOLDER_ICON").empty())
+      ngs::fs::environment_set_variable("IMGUI_FOLDER_ICON", configPath.string() + "/folder_icon.png");
 
     // This PC
     FileTreeNode *thisPC = new FileTreeNode(IFD_THIS_PC);
@@ -870,14 +892,14 @@ namespace ifd {
 
       if (m_type == IFD_DIALOG_DIRECTORY) {
         #if defined(_WIN32)
-        if (!m_result.empty() && !m_result.back().u8string().empty() &&
-          m_result.back().u8string().back() != '\\') {
-          m_result.back() = m_result.back().u8string() + "\\";
+        if (!m_result.empty() && !m_result.back().string().empty() &&
+          m_result.back().string().back() != '\\') {
+          m_result.back() = m_result.back().string() + "\\";
         }
         #else
-        if (!m_result.empty() && !m_result.back().u8string().empty() &&
-          m_result.back().u8string().back() != '/') {
-          m_result.back() = m_result.back().u8string() + "/";
+        if (!m_result.empty() && !m_result.back().string().empty() &&
+          m_result.back().string().back() != '/') {
+          m_result.back() = m_result.back().string() + "/";
         }
         #endif
       } else if (m_type == IFD_DIALOG_SAVE) {
@@ -992,7 +1014,7 @@ namespace ifd {
         return isDir ? reinterpret_cast<void*>(g_fileDialogFolderTexture) : reinterpret_cast<void*>(g_fileDialogFileTexture);
     }
 
-    #ifdef _WIN32
+    #if (defined(_WIN32) && defined(IFD_USE_SYSTEM_THEME))
     if (m_icons.count(path.string()) > 0)
       return m_icons[path.string()];
 
@@ -1003,7 +1025,7 @@ namespace ifd {
 
     DWORD attrs = 0;
     UINT flags = SHGFI_ICON | SHGFI_LARGEICON;
-    if (!ghc::filesystem::exists(path, ec)) {
+    if (!ghc::filesystem::exists(path, ec) || !path.string().compare(IFD_THIS_PC) || !path.string().compare(IFD_QUICK_ACCESS)) {
       flags |= SHGFI_USEFILEATTRIBUTES;
       attrs = FILE_ATTRIBUTE_DIRECTORY;
     }
@@ -1066,7 +1088,7 @@ namespace ifd {
     }
 
     return m_icons[pathU8];
-    #elif (defined(__APPLE__) && defined(__MACH__))
+    #elif ((defined(__APPLE__) && defined(__MACH__)) && defined(IFD_USE_SYSTEM_THEME))
     if (m_icons.count(path.string()) > 0)
       return m_icons[path.string()];
 
@@ -1079,7 +1101,7 @@ namespace ifd {
     NSImage *icon = nullptr;
     struct stat fileInfo;
 
-    if (ghc::filesystem::exists(apath, ec)) {
+    if (ghc::filesystem::exists(apath, ec) && path.string().compare(IFD_THIS_PC) && path.string().compare(IFD_QUICK_ACCESS)) {
       if (stat(path.string().c_str(), &fileInfo) == -1) return nullptr;
       icon = [[NSWorkspace sharedWorkspace] iconForFile:[NSString stringWithUTF8String:apath.c_str()]];
     } else {
@@ -1161,7 +1183,7 @@ namespace ifd {
     [icon unlockFocus];
 
     return m_icons[pathU8];
-    #elif ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
+    #elif (((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun)) && defined(IFD_USE_SYSTEM_THEME))
     if (m_icons.count(path.string()) > 0)
       return m_icons[path.string()];
 
@@ -1174,7 +1196,7 @@ namespace ifd {
     struct stat fileInfo;
     GFile *file = nullptr;
 
-    if (ghc::filesystem::exists(apath, ec)) {
+    if (ghc::filesystem::exists(apath, ec) && path.string().compare(IFD_THIS_PC) && path.string().compare(IFD_QUICK_ACCESS)) {
       if (stat(path.string().c_str(), &fileInfo) == -1) return nullptr;
       file = g_file_new_for_path(apath.c_str());
     } else {
@@ -1314,13 +1336,15 @@ namespace ifd {
     if (G_IS_OBJECT(file)) g_object_unref(file);
     return m_icons[pathU8];
     #else
-    if (m_icons.count(path.u8string()) > 0)
-      return m_icons[path.u8string()];
-    std::string pathU8 = path.u8string();
+    if (m_icons.count(path.string()) > 0)
+      return m_icons[path.string()];
+    std::string pathU8 = path.string();
     m_icons[pathU8] = nullptr;
     std::error_code ec;
-    int iconID = 1;
-    if (ghc::filesystem::is_directory(path, ec)) iconID = 0;
+    int iconID = 0;
+    ghc::filesystem::path targetPath = ghc::filesystem::canonical(path, ec);
+    if (!ghc::filesystem::is_directory(targetPath, ec) && ghc::filesystem::exists(path, ec) &&
+    path.string().compare(IFD_THIS_PC) && path.string().compare(IFD_QUICK_ACCESS)) iconID = 1;
     auto itr = std::find(m_iconIndices.begin(), m_iconIndices.end(), iconID);
     if (itr != m_iconIndices.end()) {
       const std::string& existingIconFilepath = m_iconFilepaths[itr - m_iconIndices.begin()];
@@ -1329,63 +1353,82 @@ namespace ifd {
     }
     m_iconIndices.push_back(iconID);
     m_iconFilepaths.push_back(pathU8);
-    ImVec4 wndBg = ImGui::GetStyleColorVec4(ImGuiCol_WindowBg);
-    if ((wndBg.x + wndBg.y + wndBg.z) / 3.0f > 0.5f) {
-      uint8_t *data = (uint8_t *)ifd::GetDefaultFileIcon();
-      if (iconID == 0) data = (uint8_t *)ifd::GetDefaultFolderIcon();
-      int w = 32;
-      int h = 32;
-      int sw = w * 16;
-      int sh = h * 16;
-      unsigned char *sd = (unsigned char *)calloc(sw * sh * 4, sizeof(unsigned char));
-      for (int y = 0; y < sh; y++) {
-        for (int x = 0; x < sw; x++) {
-          int origX = x / 16;
-          int origY = y / 16;
-          int index = (origY * w + origX) * 4;
-          int scaledIndex = (y * sw + x) * 4;
-          sd[scaledIndex + 0] = data[index + 0];
-          sd[scaledIndex + 1] = data[index + 1];
-          sd[scaledIndex + 2] = data[index + 2];
-          sd[scaledIndex + 3] = data[index + 3];
+    uint8_t *data = nullptr;
+    unsigned char *image = nullptr;
+    if (iconID == 0) {
+      ghc::filesystem::path folder_icon_path = ngs::fs::environment_get_variable("IMGUI_FOLDER_ICON");
+      if (!folder_icon_path.string().empty() && folder_icon_path.has_extension()) {
+        std::string ext = folder_icon_path.extension().string();
+        if (ext == ".png" || ext == ".jpg" || ext == ".jpeg" || ext == ".bmp" || ext == ".tga") {
+          int width, height, nrChannels;
+          image = stbi_load(folder_icon_path.string().c_str(), &width, &height, &nrChannels, STBI_rgb_alpha);
+          if (image) {
+            unsigned char *invData = (unsigned char *)calloc(height * width * 4, sizeof(unsigned char));
+            if (invData) {
+              for (int y = 0; y < height; y++) {
+                for (int x = 0; x < width; x++) {
+                  int index = (y * width + x) * 4;
+                  invData[index + 0] = image[index + 0];
+                  invData[index + 1] = image[index + 1];
+                  invData[index + 2] = image[index + 2];
+                  invData[index + 3] = image[index + 3];
+                }
+              }
+              free(image);
+              image = invData;
+            }
+          }
         }
       }
-      m_icons[pathU8] = this->CreateTexture(sd, sw, sh, 0);
-      free(sd);
     } else {
-      uint8_t *data = (uint8_t*)ifd::GetDefaultFileIcon();
-      if (iconID == 0) data = (uint8_t *)ifd::GetDefaultFolderIcon();
-      int w = DEFAULT_ICON_SIZE;
-      int h = DEFAULT_ICON_SIZE;
-      unsigned char *invData = (unsigned char *)calloc(w * h * 4, sizeof(unsigned char));
-      for (int y = 0; y < w; y++) {
-        for (int x = 0; x < h; x++) {
-          int index = (y * w + x) * 4;
-          invData[index + 0] = 255 - data[index + 0];
-          invData[index + 1] = 255 - data[index + 1];
-          invData[index + 2] = 255 - data[index + 2];
-          invData[index + 3] = data[index + 3];
+      ghc::filesystem::path file_icon_path = ngs::fs::environment_get_variable("IMGUI_FILE_ICON");
+      if (!file_icon_path.string().empty() && file_icon_path.has_extension()) {
+        std::string ext = file_icon_path.extension().string();
+        if (ext == ".png" || ext == ".jpg" || ext == ".jpeg" || ext == ".bmp" || ext == ".tga") {
+          int width, height, nrChannels;
+          image = stbi_load(file_icon_path.string().c_str(), &width, &height, &nrChannels, STBI_rgb_alpha);
+          if (image) {
+            unsigned char *invData = (unsigned char *)calloc(height * width * 4, sizeof(unsigned char));
+            if (invData) {
+              for (int y = 0; y < height; y++) {
+                for (int x = 0; x < width; x++) {
+                  int index = (y * width + x) * 4;
+                  invData[index + 0] = image[index + 0];
+                  invData[index + 1] = image[index + 1];
+                  invData[index + 2] = image[index + 2];
+                  invData[index + 3] = image[index + 3];
+                }
+              }
+              free(image);
+              image = invData;
+            }
+          }
         }
       }
-      int sw = w * 16;
-      int sh = h * 16;
-      unsigned char *sd = (unsigned char *)calloc(sw * sh * 4, sizeof(unsigned char));
-      for (int y = 0; y < sh; y++) {
-        for (int x = 0; x < sw; x++) {
-          int origX = x / 16;
-          int origY = y / 16;
-          int index = (origY * w + origX) * 4;
-          int scaledIndex = (y * sw + x) * 4;
-          sd[scaledIndex + 0] = invData[index + 0];
-          sd[scaledIndex + 1] = invData[index + 1];
-          sd[scaledIndex + 2] = invData[index + 2];
-          sd[scaledIndex + 3] = invData[index + 3];
-        }
-      }
-      m_icons[pathU8] = this->CreateTexture(sd, sw, sh, 0);
-      free(invData);
-      free(sd);
     }
+    data = (uint8_t *)ifd::GetDefaultFileIcon();
+    if (iconID == 0) data = (uint8_t *)ifd::GetDefaultFolderIcon();
+    if (image) data = (uint8_t *)image;
+    int w = 32;
+    int h = 32;
+    int sw = w * 16;
+    int sh = h * 16;
+    unsigned char *sd = (unsigned char *)calloc(sw * sh * 4, sizeof(unsigned char));
+    for (int y = 0; y < sh; y++) {
+      for (int x = 0; x < sw; x++) {
+        int origX = x / 16;
+        int origY = y / 16;
+        int index = (origY * w + origX) * 4;
+        int scaledIndex = (y * sw + x) * 4;
+        sd[scaledIndex + 2] = data[index + 0];
+        sd[scaledIndex + 1] = data[index + 1];
+        sd[scaledIndex + 0] = data[index + 2];
+        sd[scaledIndex + 3] = data[index + 3];
+      }
+    }
+    free(image);
+    m_icons[pathU8] = this->CreateTexture(sd, sw, sh, 0);
+    free(sd);
     return m_icons[pathU8];
     #endif
   }

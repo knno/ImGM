@@ -27,6 +27,7 @@ import { Program } from "../../lib/program.js"
 import * as str from "../../lib/utils/string.js"
 import { generateCoverage } from "./coverage.js"
 import { updateGmlScript } from "./gml.js"
+import { updateExportsScript } from "./gml-writer.js"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = Path.dirname(__filename)
@@ -417,6 +418,7 @@ async function main() {
 
 				updateGMExtensionWrappers(fullApi, extFile)
 				updateGmlScript(fullApi, h)
+				updateExportsScript(fullApi, h, moduleFileName)
 				const covInfo = generateCoverage(fullApi)
 				fullApi.coverageInfo = covInfo;
 				allApis.push(fullApi);

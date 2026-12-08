@@ -98,7 +98,7 @@ function ImGuiState() constructor {
         None = 0,
         DisplaySize = 1 << 0,
         DisplayScale = 1 << 1,
-        MousePos = 1 << 21,
+        MousePos = 1 << 2,
         Framerate = 1 << 3,
         Time = 1 << 4,
         CmdBuffer = 1 << 5,
