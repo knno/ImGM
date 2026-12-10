@@ -25,8 +25,8 @@
 */
 
 // NOTE: Modified for ImGM
+#define IFD_USE_SYSTEM_THEME
 
-// #define IFD_USE_SYSTEM_THEME
 #if defined(_WIN32)
 #if defined(_MSC_VER)
 #ifndef _CRT_SECURE_NO_WARNINGS
@@ -45,6 +45,7 @@
 
 #include "ImFileDialog.h"
 #include "ImFileDialogMacros.h"
+#include "ImTheme.h"
 
 #ifndef IMGUI_DEFINE_MATH_OPERATORS
 #define IMGUI_DEFINE_MATH_OPERATORS

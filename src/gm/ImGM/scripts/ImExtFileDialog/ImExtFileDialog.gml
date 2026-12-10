@@ -237,7 +237,7 @@ function ImExtFileDialog() constructor {
 		ImExtFileDialog.Setup(_is_gm_render, spr_imgm_imext_file_dialog_icon_folder,0, spr_imgm_imext_file_dialog_icon_file,0, spr_imgm_imext_file_dialog_icon_folder,0);
         ImExtFileDialog.__initialized = true;
     }
-	
+
     /// autocalls
 	static __ImGui_Initialize = method(self, function() {
 		return Initialize();

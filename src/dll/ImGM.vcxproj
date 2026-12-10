@@ -101,6 +101,7 @@
     <ClInclude Include="config.h" />
     <ClInclude Include="imext\file_dialog\internal\ImFileDialog.h" />
     <ClInclude Include="imext\file_dialog\internal\ImFileDialogMacros.h" />
+    <ClInclude Include="imext\file_dialog\internal\ImTheme.h" />
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\include\lunasvg.h" />
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\plutovg\include\plutovg.h" />
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-ft-math.h" />
@@ -122,6 +123,7 @@
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\source\svgrenderstate.h" />
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\source\svgtextelement.h" />
     <ClInclude Include="imext\file_dialog\internal\libs\stb\stb_image.h" />
+    <ClInclude Include="imext\file_dialog\internal\libs\stb\stb_image_write.h" />
     <ClInclude Include="imext\node_editor\internal\crude_json.h" />
     <ClInclude Include="imext\node_editor\internal\imgui_bezier_math.h" />
     <ClInclude Include="imext\node_editor\internal\imgui_bezier_math.inl" />
@@ -152,6 +154,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="imext\file_dialog\internal\ImFileDialog.cpp" />
+    <ClCompile Include="imext\file_dialog\internal\ImTheme.cpp" />
     <ClCompile Include="imext\file_dialog\internal\libs\apifilesystem\filesystem.cpp" />
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\plutovg\examples\smiley.c" />
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-blend.c" />

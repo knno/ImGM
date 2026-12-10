@@ -51,6 +51,9 @@
     <ClInclude Include="imext\file_dialog\internal\ImFileDialogMacros.h">
       <Filter>FileDialog\Internal</Filter>
     </ClInclude>
+    <ClInclude Include="imext\file_dialog\internal\ImTheme.h">
+      <Filter>FileDialog\Internal</Filter>
+    </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\include\lunasvg.h">
       <Filter>FileDialog\Internal</Filter>
     </ClInclude>
@@ -112,6 +115,9 @@
       <Filter>FileDialog\Internal</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\stb\stb_image.h">
+      <Filter>FileDialog\Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="imext\file_dialog\internal\libs\stb\stb_image_write.h">
       <Filter>FileDialog\Internal</Filter>
     </ClInclude>
     <ClInclude Include="imext\node_editor\internal\crude_json.h">
@@ -196,6 +202,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="imext\file_dialog\internal\ImFileDialog.cpp">
+      <Filter>FileDialog\Internal</Filter>
+    </ClCompile>
+    <ClCompile Include="imext\file_dialog\internal\ImTheme.cpp">
       <Filter>FileDialog\Internal</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\apifilesystem\filesystem.cpp">

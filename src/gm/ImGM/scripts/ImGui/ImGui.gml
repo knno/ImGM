@@ -3928,28 +3928,6 @@ function ImGui() constructor {
 	}
 
 	/**
-	 * @function PopAllowKeyboardFocus
-	 * @context ImGui
-	 * @desc ImGM custom wrapper for `ImGui`.
-	 *
-	 * @return {Undefined}
-	 */
-	static PopAllowKeyboardFocus = function() {
-		return __imgui_pop_allow_keyboard_focus();
-	}
-
-	/**
-	 * @function PopButtonRepeat
-	 * @context ImGui
-	 * @desc ImGM custom wrapper for `ImGui`.
-	 *
-	 * @return {Undefined}
-	 */
-	static PopButtonRepeat = function() {
-		return __imgui_pop_button_repeat();
-	}
-
-	/**
 	 * @function PopClipRect
 	 * @context ImGui
 	 * @desc ImGM wrapper for `ImGui`.
@@ -4055,30 +4033,6 @@ function ImGui() constructor {
 	 */
 	static ProgressBar = function(_frac, width=0, height=0, overlay="") {
 		return __imgui_progress_bar(_frac, width, height, overlay);
-	}
-
-	/**
-	 * @function PushAllowKeyboardFocus
-	 * @context ImGui
-	 * @desc ImGM custom wrapper for `ImGui`.
-	 *
-	 * @param {Bool} allow_keyboard_focus
-	 * @return {Undefined}
-	 */
-	static PushAllowKeyboardFocus = function(allow_keyboard_focus) {
-		return __imgui_push_allow_keyboard_focus(allow_keyboard_focus);
-	}
-
-	/**
-	 * @function PushButtonRepeat
-	 * @context ImGui
-	 * @desc ImGM custom wrapper for `ImGui`.
-	 *
-	 * @param {Bool} _repeat
-	 * @return {Undefined}
-	 */
-	static PushButtonRepeat = function(_repeat) {
-		return __imgui_push_button_repeat(_repeat);
 	}
 
 	/**

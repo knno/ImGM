@@ -58,6 +58,7 @@ Temporary Items
 node_modules/
 venv/
 env/
+build/
 src/dll/build*/
 CMake/
 CMakeCache.txt
