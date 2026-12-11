@@ -2294,6 +2294,17 @@ function ImGui() constructor {
 	}
 
 	/**
+	 * @function GetDetectedTheme
+	 * @context ImGui
+	 * @desc ImGM custom wrapper for `ImGui`.
+	 *
+	 * @return {Real}
+	 */
+	static GetDetectedTheme = function() {
+		return __imgui_get_detected_theme();
+	}
+
+	/**
 	 * @function GetDragDropPayload
 	 * @context ImGui
 	 * @desc ImGM wrapper for `ImGui`.

@@ -1,6 +1,7 @@
 #pragma once
 #include "../imgm.h"
 #include "../internal/ImFileDialog.h"
+#include "../internal/ImTheme.h"
 
 bool g_fileDialogUseGMTextures = false;
 void* g_fileDialogFolderTexture = nullptr;
@@ -69,6 +70,19 @@ GMFUNC(__imext_file_dialog_setup) {
             if (tex) static_cast<ID3D11ShaderResourceView*>(tex)->Release();
         };
     }
+    ImTheme::SetupImGuiTheme();
+    Result.kind = VALUE_UNDEFINED;
+}
+
+GMFUNC(__imext_file_dialog_set_theme) {
+    double theme = YYGetReal(arg, 0);
+    GMOVERRIDE(SetTheme)
+
+    ImTheme::ThemeMode imtheme =
+        theme == static_cast<double>(ImTheme::ThemeMode::Dark)
+            ? ImTheme::ThemeMode::Dark
+            : ImTheme::ThemeMode::Light;
+    ImTheme::SetupImGuiTheme(imtheme);
     Result.kind = VALUE_UNDEFINED;
 }
 

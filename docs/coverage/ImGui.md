@@ -27,9 +27,9 @@ These are the wrappers of functions generated for ImGui.
 | `ImGui.ShowFontSelector` | ✅ | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L150) | - |
 | `ImGui.ShowUserGuide` | ✅ | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L157) | - |
 | `ImGui.GetVersion` | ✅ | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L162) | - |
-| `ImGui.StyleColorsDark` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L3) | - |
-| `ImGui.StyleColorsLight` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L8) | - |
-| `ImGui.StyleColorsClassic` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L13) | - |
+| `ImGui.StyleColorsDark` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L4) | - |
+| `ImGui.StyleColorsLight` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L9) | - |
+| `ImGui.StyleColorsClassic` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L14) | - |
 | `ImGui.Begin` | ✅ | [imgui_window_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_window_gm.cpp#L3) | - |
 | `ImGui.End` | ✅ | [imgui_window_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_window_gm.cpp#L24) | - |
 | `ImGui.BeginChild` | ✅ | [imgui_window_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_window_gm.cpp#L29) | - |
@@ -73,12 +73,12 @@ These are the wrappers of functions generated for ImGui.
 | `ImGui.GetFont` | ✅ | [imgui_fonts_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_fonts_gm.cpp#L4) | - |
 | `ImGui.GetFontSize` | ✅ | [imgui_fonts_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_fonts_gm.cpp#L157) | - |
 | `ImGui.GetFontBaked` | ❌ | - | - |
-| `ImGui.PushStyleColor` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L18) | - |
-| `ImGui.PopStyleColor` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L27) | - |
-| `ImGui.PushStyleVar` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L35) | - |
-| `ImGui.PushStyleVarX` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L49) | - |
-| `ImGui.PushStyleVarY` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L60) | - |
-| `ImGui.PopStyleVar` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L71) | - |
+| `ImGui.PushStyleColor` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L24) | - |
+| `ImGui.PopStyleColor` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L33) | - |
+| `ImGui.PushStyleVar` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L41) | - |
+| `ImGui.PushStyleVarX` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L55) | - |
+| `ImGui.PushStyleVarY` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L66) | - |
+| `ImGui.PopStyleVar` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L77) | - |
 | `ImGui.PushItemFlag` | ✅ | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L196) | - |
 | `ImGui.PopItemFlag` | ✅ | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L206) | - |
 | `ImGui.PushItemWidth` | ✅ | [imgui_layout_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_layout_gm.cpp#L227) | - |
@@ -327,7 +327,7 @@ These are the wrappers of functions generated for ImGui.
 | `ImGui.GetTime` | ✅ | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L375) | - |
 | `ImGui.GetFrameCount` | ✅ | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L380) | - |
 | `ImGui.GetDrawListSharedData` | ❌ | - | - |
-| `ImGui.GetStyleColorName` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L86) | - |
+| `ImGui.GetStyleColorName` | ✅ | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L92) | - |
 | `ImGui.SetStateStorage` | ❌ | - | - |
 | `ImGui.GetStateStorage` | ❌ | - | - |
 | `ImGui.CalcTextSize` | ✅ | - | Use `ImGui.CalcTextWidth` or `ImGui.CalcTextHeight` |
@@ -468,6 +468,7 @@ These are non-standard functions made specifically for ImGui.
 | `ImGui.GetCursorScreenPosY` | [imgui_layout_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_layout_gm.cpp#L108) | - |
 | `ImGui.GetCursorStartPosX` | [imgui_layout_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_layout_gm.cpp#L87) | - |
 | `ImGui.GetCursorStartPosY` | [imgui_layout_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_layout_gm.cpp#L94) | - |
+| `ImGui.GetDetectedTheme` | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L19) | - |
 | `ImGui.GetDragDropPayloadType` | [imgui_payload_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_payload_gm.cpp#L83) | - |
 | `ImGui.GetItemRectMaxX` | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L321) | - |
 | `ImGui.GetItemRectMaxY` | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L328) | - |
@@ -482,7 +483,7 @@ These are non-standard functions made specifically for ImGui.
 | `ImGui.GetMousePosOnOpeningCurrentPopupY` | [imgui_input_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_input_gm.cpp#L285) | - |
 | `ImGui.GetMousePosX` | [imgui_input_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_input_gm.cpp#L264) | - |
 | `ImGui.GetMousePosY` | [imgui_input_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_input_gm.cpp#L271) | - |
-| `ImGui.GetStyleColor` | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L79) | - |
+| `ImGui.GetStyleColor` | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L85) | - |
 | `ImGui.GetViewportID` | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L544) | - |
 | `ImGui.GetWindowContentRegionMaxX` | [imgui_layout_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_layout_gm.cpp#L213) | - |
 | `ImGui.GetWindowContentRegionMaxY` | [imgui_layout_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_layout_gm.cpp#L220) | - |
@@ -501,8 +502,8 @@ These are non-standard functions made specifically for ImGui.
 | `ImGui.Mouse` | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L252) | - |
 | `ImGui.MouseWheel` | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L259) | - |
 | `ImGui.SelectionStorageApplyRequests` | [imgui_selectable_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_selectable_gm.cpp#L58) | - |
-| `ImGui.SetStyleColor` | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L94) | - |
-| `ImGui.SetStyleVar` | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L107) | - |
+| `ImGui.SetStyleColor` | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L100) | - |
+| `ImGui.SetStyleVar` | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L113) | - |
 | `ImGui.Shutdown` | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L102) | - |
 | `ImGui.SliderFloatN` | [imgui_slider_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_slider_gm.cpp#L86) | - |
 | `ImGui.SliderIntN` | [imgui_slider_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_slider_gm.cpp#L196) | - |

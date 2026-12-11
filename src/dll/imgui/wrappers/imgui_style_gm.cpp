@@ -1,4 +1,5 @@
 #include <imgm.h>
+#include <imext/file_dialog/internal/ImTheme.h>
 
 GMFUNC(__imgui_style_colors_dark) {
 	ImGui::StyleColorsDark();
@@ -13,6 +14,11 @@ GMFUNC(__imgui_style_colors_light) {
 GMFUNC(__imgui_style_colors_classic) {
 	ImGui::StyleColorsClassic();
 	Result.kind = VALUE_UNDEFINED;
+}
+
+GMFUNC(__imgui_get_detected_theme) {
+	Result.kind = VALUE_REAL;
+	Result.val = static_cast<double>(ImTheme::DetectWindowsTheme());
 }
 
 GMFUNC(__imgui_push_style_color) {

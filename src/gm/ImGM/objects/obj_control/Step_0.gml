@@ -37,7 +37,7 @@ if (global.use_imgui_input) {
             }
             keyboard_clear(ord("D"));
         }
-    }    
+    }
 }
 
 
@@ -61,6 +61,22 @@ ImGui.BeginMainMenuBar();
 if (ImGui.BeginMenu("Main")) {
     if (ImGui.MenuItem("Enable Viewport", undefined, global.enable_docking)) {
         global.enable_docking = !global.enable_docking;
+    }
+    ImGui.Separator();
+    if (imgui_theme == 0) /* light */ {
+        if (ImGui.MenuItem("Set dark theme")) {
+			imgui_theme = 1;
+            ImGui.StyleColorsDark();
+            ImGui.Ext.FileDialog.SetTheme(1);
+            // text_editor.SetPalette(ImTextEditorPalette.Dark);
+        }
+    } else if (imgui_theme == 1) /* dark */ {
+        if (ImGui.MenuItem("Set light theme")) {
+			imgui_theme = 0;
+            ImGui.StyleColorsLight();
+            ImGui.Ext.FileDialog.SetTheme(0);
+            // text_editor.SetPalette(ImTextEditorPalette.Light);
+        }
     }
     ImGui.Separator();
     if (ImGui.MenuItem("Exit")) {
@@ -111,7 +127,7 @@ if instance_exists(obj_example) {
     with obj_example {
         if (ImGui.BeginMenu("Current Room")) {
             if (ImGui.MenuItem("Show Example Window", undefined, main_open)) main_open = !main_open;
-            if (ImGui.MenuItem("Show Demos", undefined, demo_open)) demo_open = !demo_open;    
+            if (ImGui.MenuItem("Show Demos", undefined, demo_open)) demo_open = !demo_open;
             if (ImGui.MenuItem("Show Demo Window (ImGui)", undefined, demo_imgui)) demo_imgui = !demo_imgui;
             ImGui.EndMenu();
         }

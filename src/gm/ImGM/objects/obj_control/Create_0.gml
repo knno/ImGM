@@ -7,6 +7,8 @@
 imgm = __ImGM();
 
 #region Configurations
+imgui_theme = ImGui.GetDetectedTheme(); // 0 = light, 1 = dark
+
 /// Accent color
 global.accent_color = #00A1ff;
 

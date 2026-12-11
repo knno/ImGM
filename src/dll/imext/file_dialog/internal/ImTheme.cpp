@@ -1,3 +1,7 @@
+// NOTE: Modified for ImGM
+
+#define IFD_USE_SYSTEM_THEME
+
 #include "ImTheme.h"
 #include <imgui.h>
 #include "libs/apifilesystem/filesystem.hpp"
@@ -41,6 +45,34 @@ namespace {
     DWORD dataSize = sizeof(value);
     LSTATUS status = RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", L"AppsUseLightTheme", RRF_RT_REG_DWORD, nullptr, &value, &dataSize);
     BOOL result = ((status == ERROR_SUCCESS) ? (value == 1) : TRUE);
+    return result;
+  }
+
+  RGBValues GetWindowColor(ImTheme::ThemeMode theme) {
+    RGBValues result = { 0.0, 0.0, 0.0 };
+    if (theme == ImTheme::ThemeMode::Light) {
+      result.red = (float)(243.0 / 255.0);
+      result.green = (float)(243.0 / 255.0);
+      result.blue = (float)(243.0 / 255.0);
+      return result;
+    }
+    result.red = (float)(32.0 / 255.0);
+    result.green = (float)(32.0 / 255.0);
+    result.blue = (float)(32.0 / 255.0);
+    return result;
+  }
+
+  RGBValues GetTextColor(ImTheme::ThemeMode theme) {
+    RGBValues result = { 0.0, 0.0, 0.0 };
+    if (theme == ImTheme::ThemeMode::Light) {
+      result.red = (float)(0.0 / 255.0);
+      result.green = (float)(0.0 / 255.0);
+      result.blue = (float)(0.0 / 255.0);
+      return result;
+    }
+    result.red = (float)(255.0 / 255.0);
+    result.green = (float)(255.0 / 255.0);
+    result.blue = (float)(255.0 / 255.0);
     return result;
   }
 
@@ -286,12 +318,72 @@ namespace {
     style.Colors[ImGuiCol_PopupBg] = ImVec4(color_for_pops.x, color_for_pops.y, color_for_pops.z, 0.92f);
   }
 
+  void ApplyEnvironmentTheme() {
+    float text_0 = strtof(ngs::fs::environment_get_variable("IMGUI_TEXT_COLOR_0").c_str(), nullptr);
+    float text_1 = strtof(ngs::fs::environment_get_variable("IMGUI_TEXT_COLOR_1").c_str(), nullptr);
+    float text_2 = strtof(ngs::fs::environment_get_variable("IMGUI_TEXT_COLOR_2").c_str(), nullptr);
+    float head_0 = strtof(ngs::fs::environment_get_variable("IMGUI_HEAD_COLOR_0").c_str(), nullptr);
+    float head_1 = strtof(ngs::fs::environment_get_variable("IMGUI_HEAD_COLOR_1").c_str(), nullptr);
+    float head_2 = strtof(ngs::fs::environment_get_variable("IMGUI_HEAD_COLOR_2").c_str(), nullptr);
+    float area_0 = strtof(ngs::fs::environment_get_variable("IMGUI_AREA_COLOR_0").c_str(), nullptr);
+    float area_1 = strtof(ngs::fs::environment_get_variable("IMGUI_AREA_COLOR_1").c_str(), nullptr);
+    float area_2 = strtof(ngs::fs::environment_get_variable("IMGUI_AREA_COLOR_2").c_str(), nullptr);
+    float body_0 = strtof(ngs::fs::environment_get_variable("IMGUI_BODY_COLOR_0").c_str(), nullptr);
+    float body_1 = strtof(ngs::fs::environment_get_variable("IMGUI_BODY_COLOR_1").c_str(), nullptr);
+    float body_2 = strtof(ngs::fs::environment_get_variable("IMGUI_BODY_COLOR_2").c_str(), nullptr);
+    float pops_0 = strtof(ngs::fs::environment_get_variable("IMGUI_POPS_COLOR_0").c_str(), nullptr);
+    float pops_1 = strtof(ngs::fs::environment_get_variable("IMGUI_POPS_COLOR_1").c_str(), nullptr);
+    float pops_2 = strtof(ngs::fs::environment_get_variable("IMGUI_POPS_COLOR_2").c_str(), nullptr);
+    ImVec3 color_for_text(text_0, text_1, text_2);
+    ImVec3 color_for_head(head_0, head_1, head_2);
+    ImVec3 color_for_area(area_0, area_1, area_2);
+    ImVec3 color_for_body(body_0, body_1, body_2);
+    ImVec3 color_for_pops(pops_0, pops_1, pops_2);
+    imgui_easy_theming(color_for_text, color_for_head, color_for_area, color_for_body, color_for_pops);
+  }
+
 } // anonymous namespace
 
 namespace ImTheme {
 
+  ThemeMode DetectWindowsTheme() {
+    #if (defined(_WIN32) && defined(IFD_USE_SYSTEM_THEME))
+    return isLightTheme() ? ThemeMode::Light : ThemeMode::Dark;
+    #else
+    return ThemeMode::Light;
+    #endif
+  }
+
+  void SetupImGuiTheme(ThemeMode theme) {
+    #if (defined(_WIN32) && defined(IFD_USE_SYSTEM_THEME))
+    RGBValues tc = GetTextColor(theme);
+    RGBValues ac = GetAccentColor();
+    RGBValues wc = GetWindowColor(theme);
+    ngs::fs::environment_set_variable("IMGUI_TEXT_COLOR_0", std::to_string(tc.red));
+    ngs::fs::environment_set_variable("IMGUI_TEXT_COLOR_1", std::to_string(tc.green));
+    ngs::fs::environment_set_variable("IMGUI_TEXT_COLOR_2", std::to_string(tc.blue));
+    ngs::fs::environment_set_variable("IMGUI_HEAD_COLOR_0", std::to_string(ac.red));
+    ngs::fs::environment_set_variable("IMGUI_HEAD_COLOR_1", std::to_string(ac.green));
+    ngs::fs::environment_set_variable("IMGUI_HEAD_COLOR_2", std::to_string(ac.blue));
+    ngs::fs::environment_set_variable("IMGUI_AREA_COLOR_0", std::to_string(ac.red));
+    ngs::fs::environment_set_variable("IMGUI_AREA_COLOR_1", std::to_string(ac.green));
+    ngs::fs::environment_set_variable("IMGUI_AREA_COLOR_2", std::to_string(ac.blue));
+    ngs::fs::environment_set_variable("IMGUI_BODY_COLOR_0", std::to_string(wc.red));
+    ngs::fs::environment_set_variable("IMGUI_BODY_COLOR_1", std::to_string(wc.green));
+    ngs::fs::environment_set_variable("IMGUI_BODY_COLOR_2", std::to_string(wc.blue));
+    ngs::fs::environment_set_variable("IMGUI_POPS_COLOR_0", std::to_string(wc.red));
+    ngs::fs::environment_set_variable("IMGUI_POPS_COLOR_1", std::to_string(wc.green));
+    ngs::fs::environment_set_variable("IMGUI_POPS_COLOR_2", std::to_string(wc.blue));
+    #else
+    (void)theme;
+    #endif
+    ApplyEnvironmentTheme();
+  }
+
   void SetupImGuiTheme() {
-    #if defined(IFD_USE_SYSTEM_THEME)
+    #if (defined(_WIN32) && defined(IFD_USE_SYSTEM_THEME))
+    SetupImGuiTheme(DetectWindowsTheme());
+    #elif defined(IFD_USE_SYSTEM_THEME)
     RGBValues tc = GetTextColor();
     RGBValues ac = GetAccentColor();
     RGBValues wc = GetWindowColor();
@@ -310,6 +402,9 @@ namespace ImTheme {
     ngs::fs::environment_set_variable("IMGUI_POPS_COLOR_0", std::to_string(wc.red));
     ngs::fs::environment_set_variable("IMGUI_POPS_COLOR_1", std::to_string(wc.green));
     ngs::fs::environment_set_variable("IMGUI_POPS_COLOR_2", std::to_string(wc.blue));
+    ApplyEnvironmentTheme();
+    #else
+    ApplyEnvironmentTheme();
     #endif
     float text_0 = strtof(ngs::fs::environment_get_variable("IMGUI_TEXT_COLOR_0").c_str(), nullptr);
     float text_1 = strtof(ngs::fs::environment_get_variable("IMGUI_TEXT_COLOR_1").c_str(), nullptr);

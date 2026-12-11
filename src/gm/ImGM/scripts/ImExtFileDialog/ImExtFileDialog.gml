@@ -173,6 +173,18 @@ function ImExtFileDialog() constructor {
 	}
 
 	/**
+	 * @function SetTheme
+	 * @context FileDialog
+	 * @desc ImGM custom wrapper for `FileDialog`.
+	 *
+	 * @param {Real} theme
+	 * @return {Undefined}
+	 */
+	static SetTheme = function(theme) {
+		return __imext_file_dialog_set_theme(theme);
+	}
+
+	/**
 	 * @function Setup
 	 * @context FileDialog
 	 * @desc ImGM custom wrapper for `FileDialog`.
