@@ -13,6 +13,18 @@
     <Filter Include="FileDialog\Wrappers">
       <UniqueIdentifier>{384BC8B3-A4AC-A5C1-2D1A-EC73997ADC80}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ImExt">
+      <UniqueIdentifier>{ACF7640D-180C-8DBE-E18D-301E4D6189EF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ImExt\Other">
+      <UniqueIdentifier>{DD719C24-4927-151A-D21B-0FF13ED00B1E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ImExt\Other\LunaSVG">
+      <UniqueIdentifier>{ACD333D1-1835-11DF-A1A2-57910D03489E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ImExt\Other\PlutoVG">
+      <UniqueIdentifier>{DDE6A7F0-4948-85FE-D2B5-CBB03E16BCBD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ImGui">
       <UniqueIdentifier>{C0FF640D-2C14-8DBE-F595-301E616989EF}</UniqueIdentifier>
     </Filter>
@@ -40,6 +52,42 @@
     <Filter Include="TextEditor\Wrappers">
       <UniqueIdentifier>{94EBC2EA-004D-A0F8-89BA-E6AAF51AD7B7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="imext">
+      <UniqueIdentifier>{EC8FA80F-58A4-D0C0-2126-74208DF9CCF1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="imext\file_dialog">
+      <UniqueIdentifier>{AAE0C3B1-16F7-C147-5F6E-4D69CBC392CF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="imext\file_dialog\internal">
+      <UniqueIdentifier>{36E27DBE-22F2-298F-8BAB-8EAD77DA1828}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="imext\file_dialog\internal\libs">
+      <UniqueIdentifier>{4F380104-BB1B-1044-C41E-3E803081D694}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="imext\file_dialog\internal\libs\apifilesystem">
+      <UniqueIdentifier>{7D4AEA08-E9BA-EC81-B2D9-660A1E092583}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="imext\file_dialog\internal\libs\lunasvg">
+      <UniqueIdentifier>{9E10B192-0AA0-727D-139C-53957FAAAD89}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="imext\file_dialog\internal\libs\lunasvg\plutovg">
+      <UniqueIdentifier>{FE529371-6A8E-F334-7383-70C4DF3D7865}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="imext\file_dialog\internal\libs\lunasvg\plutovg\examples">
+      <UniqueIdentifier>{6CDE41E4-58B3-8997-8162-C9936D9697AE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="imext\file_dialog\internal\libs\stb">
+      <UniqueIdentifier>{27868E17-933F-F9C1-1C9F-139C8857AF31}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="imgui">
+      <UniqueIdentifier>{0098A80F-6CAC-D0C0-352E-7420A101CDF1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="imgui\internal">
+      <UniqueIdentifier>{4C3A2DE6-3808-21EC-219C-91120D09FD50}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="imgui\internal\backends">
+      <UniqueIdentifier>{F60967AE-6241-AF45-6B4B-1369D701D63E}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="config.h">
@@ -55,70 +103,70 @@
       <Filter>FileDialog\Internal</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\include\lunasvg.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\plutovg\include\plutovg.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-ft-math.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-ft-raster.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-ft-stroker.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-ft-types.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-private.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-stb-image-write.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-stb-image.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-stb-truetype.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-utils.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\source\graphics.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\source\svgelement.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\source\svggeometryelement.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\source\svglayoutstate.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\source\svgpaintelement.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\source\svgparserutils.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\source\svgproperty.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\source\svgrenderstate.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\lunasvg\source\svgtextelement.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\stb\stb_image.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>imext\file_dialog\internal\libs\stb</Filter>
     </ClInclude>
     <ClInclude Include="imext\file_dialog\internal\libs\stb\stb_image_write.h">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>imext\file_dialog\internal\libs\stb</Filter>
     </ClInclude>
     <ClInclude Include="imext\node_editor\internal\crude_json.h">
       <Filter>NodeEditor\Internal</Filter>
@@ -161,10 +209,10 @@
       <Filter>ImGui</Filter>
     </ClInclude>
     <ClInclude Include="imgui\internal\backends\imgui_impl_dx11.h">
-      <Filter>ImGui\Internal</Filter>
+      <Filter>imgui\internal\backends</Filter>
     </ClInclude>
     <ClInclude Include="imgui\internal\backends\imgui_impl_win32.h">
-      <Filter>ImGui\Internal</Filter>
+      <Filter>imgui\internal\backends</Filter>
     </ClInclude>
     <ClInclude Include="imgui\internal\imconfig.h">
       <Filter>ImGui\Internal</Filter>
@@ -208,73 +256,73 @@
       <Filter>FileDialog\Internal</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\apifilesystem\filesystem.cpp">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>imext\file_dialog\internal\libs\apifilesystem</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\plutovg\examples\smiley.c">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>imext\file_dialog\internal\libs\lunasvg\plutovg\examples</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-blend.c">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-canvas.c">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-font.c">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-ft-math.c">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-ft-raster.c">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-ft-stroker.c">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-matrix.c">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-paint.c">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-path.c">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-rasterize.c">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\plutovg\source\plutovg-surface.c">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\PlutoVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\source\graphics.cpp">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\source\lunasvg.cpp">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\source\svgelement.cpp">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\source\svggeometryelement.cpp">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\source\svglayoutstate.cpp">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\source\svgpaintelement.cpp">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\source\svgparser.cpp">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\source\svgproperty.cpp">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\source\svgrenderstate.cpp">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\internal\libs\lunasvg\source\svgtextelement.cpp">
-      <Filter>FileDialog\Internal</Filter>
+      <Filter>ImExt\Other\LunaSVG</Filter>
     </ClCompile>
     <ClCompile Include="imext\file_dialog\wrappers\im_file_dialog_wrappers_gm.cpp">
       <Filter>FileDialog\Wrappers</Filter>
@@ -308,10 +356,10 @@
       <Filter>ImGui</Filter>
     </ClCompile>
     <ClCompile Include="imgui\internal\backends\imgui_impl_dx11.cpp">
-      <Filter>ImGui\Internal</Filter>
+      <Filter>imgui\internal\backends</Filter>
     </ClCompile>
     <ClCompile Include="imgui\internal\backends\imgui_impl_win32.cpp">
-      <Filter>ImGui\Internal</Filter>
+      <Filter>imgui\internal\backends</Filter>
     </ClCompile>
     <ClCompile Include="imgui\internal\imgui.cpp">
       <Filter>ImGui\Internal</Filter>

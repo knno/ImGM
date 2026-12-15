@@ -28,8 +28,9 @@ env:
 jobs:
     build-imgm:
         strategy:
+            fail-fast: false
             matrix:
-                os: [windows-latest] # TODO: ignored for now: ubuntu-latest, macos-latest
+                os: [windows-latest, ubuntu-latest, macos-latest]
         runs-on: ${{ matrix.os }}
         name: Build ImGM (${{ matrix.os }})
         environment: GameMaker
@@ -48,7 +49,18 @@ jobs:
               with:
                   node-version: ${{ env.NODE_VERSION }}
 
-            - name: Install Dependencies
+            - name: Install Linux Dependencies
+              if: runner.os == 'Linux'
+              shell: bash
+              run: |
+                  sudo apt-get update && sudo apt-get install -y libxml2-dev libxslt1-dev libglib2.0-dev libgtk-3-dev pkg-config
+
+            - name: Setup Python
+              uses: actions/setup-python@v5
+              with:
+                  python-version: "3.12"
+
+            - name: Install Python Dependencies
               run: |
                   npm ci
                   pip install -r requirements.txt
@@ -69,19 +81,21 @@ jobs:
             #endregion
 
             #region Setup
-            - name: Get YYP version from file (Linux)
-              if: runner.os == 'Linux'
+            - name: Get YYP version from file (Unix)
+              if: runner.os != 'Windows'
+              shell: bash
               run: |
-                  echo "YYP_VERSION=$(grep -oP '(?<=IDEVersion":")(\d+\.\d+\.\d+\.\d+)(?=")' ${{ env.YYP_PATH }})" >> $GITHUB_ENV
+                  YYP_VERSION=$(sed -n 's/.*"IDEVersion":"\([0-9.]*\)".*/\1/p' "${{ env.YYP_PATH }}" | head -n 1)
+                  echo "YYP_VERSION=$YYP_VERSION" >> "$GITHUB_ENV"
 
             - name: Get YYP version from file (Windows)
               if: runner.os == 'Windows'
+              shell: pwsh
               run: |
                   $yypVersion = Select-String -Path "${{ env.YYP_PATH }}" -Pattern 'IDEVersion":"(\d+\.\d+\.\d+\.\d+)' -AllMatches | ForEach-Object { $_.Matches.Groups[1].Value }
                   "YYP_VERSION=$yypVersion" | Out-File -Append -FilePath $env:GITHUB_ENV
 
             - name: Igor Setup
-              # Needed for using ImGM toolchain (for modules:copy below if using --gm)
               uses: bscotch/igor-setup@main
               timeout-minutes: 20
               id: igor-0
@@ -103,93 +117,76 @@ jobs:
 
             #region Process
             - name: Store Directory into Environment
+              shell: bash
               run: |
-                  echo "IGOR_USER_DIR=${{ steps.igor-0.outputs.user-dir }}" >> $GITHUB_ENV
-                  echo "GM_RUNTIME=${{ steps.igor-0.outputs.runtime-dir }}" >> $GITHUB_ENV
+                  echo "IGOR_USER_DIR=${{ steps.igor-0.outputs.user-dir }}" >> "$GITHUB_ENV"
+                  echo "GM_RUNTIME=${{ steps.igor-0.outputs.runtime-dir }}" >> "$GITHUB_ENV"
 
-            # Copied module files are managed in Git.
-            # - name: ImGM Run modules:copy
-            #   run: npm run modules:copy -- --imgui --ext all
-            #   env:
-            #       GM_RUNTIME: ${{ steps.igor-0.outputs.runtime-dir }}
+            - name: Run Premake (Windows)
+              if: runner.os == 'Windows'
+              shell: pwsh
+              run: premake5 vs2026 --target-os=windows
 
-            - name: Run Premake
-              run: |
-                  if ($env:RUNNER_OS -eq "Windows") {
-                    premake5 vs2026
-                  } else {
-                    premake5 gmake2
-                  }
-
-            - name: Configure CMake
+            - name: Run Premake (Unix)
               if: runner.os != 'Windows'
+              shell: bash
               run: |
-                  cmake -S src/dll -B src/dll/build-debug -D CMAKE_BUILD_TYPE=Debug
-                  cmake -S src/dll -B src/dll/build-release -D CMAKE_BUILD_TYPE=Release
+                  chmod +x "${{ github.workspace }}/.premake/premake5"
+                  if [ "${{ runner.os }}" = "Linux" ]; then
+                    premake5 gmake2 --target-os=linux
+                  else
+                    premake5 gmake2 --target-os=macosx
+                  fi
 
-            - name: Build Debug
+            - name: Build Debug (Windows)
+              if: runner.os == 'Windows'
+              shell: pwsh
               run: |
-                  if ($env:RUNNER_OS -eq "Windows") {
-                    msbuild ./src/dll/dll.sln /p:Configuration=Debug /p:Platform=x64
-                    $files = @("ImGM.dll", "ImGM.exp", "ImGM.lib", "ImGM.pdb", "ImGM.so", "ImGM.dylib")
-                    $base = "${{ env.DLL_PATH }}"
-                    foreach ($file in $files) {
-                      $src = Join-Path $base $file
-                      $newName = "{0}.debug{1}" -f [System.IO.Path]::GetFileNameWithoutExtension($file), [System.IO.Path]::GetExtension($file)
-                      $dst = Join-Path $base $newName
-                      if (Test-Path $src) {
-                          try {
-                            Rename-Item -Path $src -NewName $newName
-                            Write-Host "Renamed $file to $newName"
-                          } catch {
-                            Write-Host "Failed to rename $src → $newName"
-                            Write-Host "Error: $_"
-                          }
-                        } else {
-                          Write-Host "Skipping file not found: $src"
-                        }
-                    }
-                  } else {
-                    cmake --build src/dll/build-debug
-                    $base = "${{ env.DLL_PATH }}"
-                    $files = @("ImGM.so", "ImGM.dylib")
-                    foreach ($file in $files) {
-                      $src = Join-Path $base $file
-                      $nameOnly = $file.Substring(0, $file.LastIndexOf('.'))
-                      $ext = $file.Split('.')[-1]
-                      $newName = "$nameOnly.debug.$ext"
-                      $dst = Join-Path $base $newName
-
-                      if (Test-Path $src) {
-                          try {
-                            Rename-Item -Path $src -NewName $newName
-                            Write-Host "Renamed $file to $newName"
-                          } catch {
-                            Write-Host "Failed to rename $src → $newName"
-                            Write-Host "Error: $_"
-                          }
-                        } else {
-                          Write-Host "Skipping file not found: $src"
-                        }
+                  msbuild ./src/dll/dll.sln /p:Configuration=Debug /p:Platform=x64
+                  $files = @("ImGM.dll", "ImGM.exp", "ImGM.lib", "ImGM.pdb", "ImGM.so", "ImGM.dylib")
+                  $base = "${{ env.DLL_PATH }}"
+                  foreach ($file in $files) {
+                    $src = Join-Path $base $file
+                    $newName = "{0}.debug{1}" -f [System.IO.Path]::GetFileNameWithoutExtension($file), [System.IO.Path]::GetExtension($file)
+                    $dst = Join-Path $base $newName
+                    if (Test-Path $src) {
+                      Copy-Item $src -Destination $dst -Force
                     }
                   }
 
-            - name: Build Release
+            - name: Build Debug (Unix)
+              if: runner.os != 'Windows'
+              shell: bash
               run: |
-                  if ($env:RUNNER_OS -eq "Windows") {
-                    msbuild ./src/dll/dll.sln /p:Configuration=Release /p:Platform=x64
-                  } else {
-                    cmake --build src/dll/build-release
-                  }
+                  make -C src/dll config=debug -j4
+                  base="${{ env.DLL_PATH }}"
+                  for file in ImGM.so ImGM.dylib libImGM.so libImGM.dylib; do
+                    src="$base/$file"
+                    if [ -f "$src" ]; then
+                      name_only="${file%.*}"
+                      ext="${file##*.}"
+                      cp "$src" "$base/$name_only.debug.$ext"
+                    fi
+                  done
 
-            - name: Upload Debug DLLs
+            - name: Build Release (Windows)
+              if: runner.os == 'Windows'
+              shell: pwsh
+              run: msbuild ./src/dll/dll.sln /p:Configuration=Release /p:Platform=x64
+
+            - name: Build Release (Unix)
+              if: runner.os != 'Windows'
+              shell: bash
+              run: make -C src/dll config=release -j4
+
+            - name: Upload Debug Binaries
               uses: actions/upload-artifact@v4
               with:
                   name: ImGM-Debug-${{ matrix.os }}
-                  path: ${{ env.DLL_PATH }}/ImGM.debug.*
+                  path: ${{ env.DLL_PATH }}/*.debug.*
                   retention-days: 1
 
-            - name: Upload Release DLLs
+            - name: Upload Release Binaries
               uses: actions/upload-artifact@v4
               with:
                   name: ImGM-Release-${{ matrix.os }}
@@ -202,7 +199,7 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                os: [windows-latest] # TODO: ignored for now: ubuntu-latest, macos-latest
+                os: [windows-latest, macos-latest]
         runs-on: ${{ matrix.os }}
         name: Test ImGM (${{ matrix.os }}) - GM Runtime ${{ inputs.runtime }}
         environment: GameMaker
@@ -213,20 +210,23 @@ jobs:
             #region Init
             - name: Checkout
               uses: actions/checkout@v4
+              with:
+                  submodules: recursive
 
-            - name: Download Debug DLLs
+            - name: Download Debug Binaries
               uses: actions/download-artifact@v4
               with:
                   name: ImGM-Debug-${{ matrix.os }}
                   path: ${{ env.DLL_PATH }}/debug
 
-            - name: Download Release DLLs
+            - name: Download Release Binaries
               uses: actions/download-artifact@v4
               with:
                   name: ImGM-Release-${{ matrix.os }}
                   path: ${{ env.DLL_PATH }}/release
 
-            - name: Restore DLLs to Original Paths
+            - name: Restore Binaries (Windows)
+              if: runner.os == 'Windows'
               shell: pwsh
               run: |
                   $base = "${{ env.DLL_PATH }}"
@@ -238,17 +238,26 @@ jobs:
                     $release = Join-Path $releaseDir $file
                     $target = Join-Path $base $file
                     if (Test-Path $release) {
-                      Write-Host "Moving $file (Release) to $base"
                       Copy-Item $release -Destination $target -Force
-                    }
-                    elseif (Test-Path $debug) {
-                      Write-Host "Moving $file (Debug) to $base"
+                    } elseif (Test-Path $debug) {
                       Copy-Item $debug -Destination $target -Force
-                    } else {
-                      Write-Host "Skipping file not found: $file"
                     }
                   }
+
+            - name: Restore Binaries (Unix)
+              if: runner.os != 'Windows'
+              shell: bash
+              run: |
+                  base="${{ env.DLL_PATH }}"
+                  for file in ImGM.so ImGM.dylib libImGM.so libImGM.dylib; do
+                    if [ -f "$base/release/$file" ]; then
+                      cp "$base/release/$file" "$base/$file"
+                    elif [ -f "$base/debug/$file" ]; then
+                      cp "$base/debug/$file" "$base/$file"
+                    fi
+                  done
             #endregion
+
             #region Build
             - name: Igor Setup
               uses: bscotch/igor-setup@main
@@ -261,32 +270,36 @@ jobs:
                   runtime-version: ${{ inputs.runtime }}
                   cache: true
 
-            - name: Igor Build
+            - name: Igor Build (Windows)
+              if: runner.os == 'Windows'
+              id: igor-build-win
               uses: bscotch/igor-build@main
               timeout-minutes: 20
-              id: igor-build
               with:
                   yyp-path: ${{ env.YYP_PATH }}
                   user-dir: ${{ env.IGOR_USER_DIR }}
                   config: Test
 
-            - name: Upload Output Application
-              uses: actions/upload-artifact@v4
+            - name: Igor Build (macOS)
+              if: runner.os == 'macOS'
+              id: igor-build-mac
+              uses: bscotch/igor-build@main
+              timeout-minutes: 20
               with:
-                  name: igor-build-${{ matrix.os }}
-                  path: ${{ steps.igor-build.outputs.out-dir }}
-                  retention-days: 1
+                  yyp-path: ${{ env.YYP_PATH }}
+                  user-dir: ${{ env.IGOR_USER_DIR }}
+                  config: Test
             #endregion
 
             #region Perform tests
-            - name: Test Application
+            - name: Test Application (Windows)
               if: runner.os == 'Windows'
               timeout-minutes: 20
               shell: pwsh
-              working-directory: ${{ steps.igor-build.outputs.out-dir }}
+              working-directory: ${{ steps.igor-build-win.outputs.out-dir }}
               run: |
                   $baseName = "${{ env.PROJECT_NAME }}"
-                  Expand-Archive -Path ${{ steps.igor-build.outputs.out-dir }}/$baseName.zip -Destination ${{ steps.igor-build.outputs.out-dir }}
+                  Expand-Archive -Path "${{ steps.igor-build-win.outputs.out-dir }}/$baseName.zip" -DestinationPath "${{ steps.igor-build-win.outputs.out-dir }}"
                   $saveDataDir = Join-Path $env:APPDATA $baseName
 
                   $executableName = "${{ env.PROJECT_NAME }}"
@@ -296,10 +309,10 @@ jobs:
                   }
 
                   $logFile = "run.log"
-                  if ((Test-Path $logFile)) {
+                  if (Test-Path $logFile) {
                     Remove-Item $logFile -Force
                   }
-                  New-Item -Path $logFile -ItemType File -Force
+                  New-Item -Path $logFile -ItemType File -Force | Out-Null
                   $logFile = Resolve-Path $logFile
 
                   $ktfLog = Join-Path $saveDataDir "ktf-stats.log"
@@ -310,11 +323,6 @@ jobs:
                   Write-Host "Running $exePath"
                   $process = Start-Process -FilePath $exePath -ArgumentList "-output","$logFile","-debugoutput","$logFile" -PassThru -NoNewWindow
 
-                  if ((Test-Path $saveDataDir)) {
-                    Remove-Item $saveDataDir -Recurse -Force
-                  }
-
-                  Write-Host "Testing..."
                   $maxWaitSeconds = 240
                   $startTime = Get-Date
                   $done = $false
@@ -326,33 +334,24 @@ jobs:
                               $json = Get-Content $ktfLog -Raw | ConvertFrom-Json
                               if ($json.status -eq "success") {
                                   $done = $true
-                                  Write-Host "✅ Test run complete"
-                                  Write-Host "✔ Passed: $($json.success)"
-                                  Write-Host "❌ Failed: $($json.failed)"
-                                  Write-Host "📊 Total: $($json.count)"
+                                  Write-Host "Test run complete"
+                                  Write-Host "Passed: $($json.success)"
+                                  Write-Host "Failed: $($json.failed)"
+                                  Write-Host "Total: $($json.count)"
                               } else {
-                                  Write-Host "⏳ Status: $($json.status)"
-                                  foreach ($testName in $json.tests.Keys) {
-                                      $test = $json.tests[$testName]
-                                      $status = $test._status
-                                      $assertions = $test.assertions
-                                      Write-Host "• $testName → $status ($assertions assertions)"
-                                  }
+                                  Write-Host "Status: $($json.status)"
                               }
                           } catch {
-                              Write-Host "⚠️ Failed to parse ktf-stats.log: $_"
+                              Write-Host "Waiting for ktf-stats.log..."
                           }
-                      } else {
-                          Write-Host "⏳ Waiting for ktf-stats.log..."
                       }
                   }
 
                   Wait-Process -InputObject $process
                   if ($process.ExitCode -ne 0 -or -not $done) {
-                      Write-Host "❌ Test application failed or timed out"
+                      Write-Host "Test application failed or timed out"
                       exit 1
                   }
 
-                  Write-Host "✅ All tests passed"
-                  exit 0
+                  Write-Host "All tests passed"
             #endregion

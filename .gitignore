@@ -9,7 +9,6 @@ __local*/
 
 src/gm/**/*.zip
 src/gm/ImGM/extensions/ImGM/*.exp
-!src/gm/ImGM/extensions/ImGM/ImGM.dll
 src/gm/ImGM/Build
 
 temp/
@@ -101,6 +100,9 @@ gmx/
 cache/
 
 #endregion
+
+!src/gm/ImGM/extensions/ImGM/ImGM.dll
+!src/gm/ImGM/extensions/ImGM/*.so
 
 #endregion Internal
 

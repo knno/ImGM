@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include "imgm.h"
 
 static ImGuiSelectionBasicStorage* CreateImGuiSelectionBasicStorageFromStruct(RValue* yystruct) {

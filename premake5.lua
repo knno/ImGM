@@ -1,6 +1,23 @@
 local projectName = "ImGM"
 
+newoption {
+    trigger = "target-os",
+    value = "OS",
+    description = "Target operating system",
+    allowed = {
+        { "windows", "Windows" },
+        { "linux",   "Linux" },
+        { "macosx",  "macOS" }
+    }
+}
+
 -- #region Utils
+
+local function sortedMatchDirs(pattern)
+    local dirs = os.matchdirs(pattern)
+    table.sort(dirs, function(a, b) return tostring(a) < tostring(b) end)
+    return dirs
+end
 
 function toPascalCase(str)
     local words = string.gsub(str, "[^a-zA-Z0-9]+", " "):gmatch("%S+")
@@ -24,49 +41,51 @@ function getEnabledExts(configFile)
         f:close()
     end
 
-	local anyEnabled = false
-	for extName, _ in pairs(enabled) do
-		if (not anyEnabled) then
-			print("ImGui extensions:")
-			anyEnabled = true
-		end
-		print("  - " .. extName)
-	end
-	if (not anyEnabled) then
-		print("ImGui extensions: None")
-	end
+    local names = {}
+    for extName, isEnabled in pairs(enabled) do
+        if isEnabled then
+            table.insert(names, extName)
+        end
+    end
+    table.sort(names)
 
-	return enabled
+    if #names > 0 then
+        print("ImGui extensions:")
+        for _, extName in ipairs(names) do
+            print("  - " .. extName)
+        end
+    else
+        print("ImGui extensions: None")
+    end
+
+    return enabled
 end
 
 function buildExtIncludeDirs(baseDir, enabledExts)
-    local exts = os.matchdirs(baseDir .. "/*")
+    local exts = sortedMatchDirs(baseDir .. "/*")
     local incs = {}
     for _, ext in ipairs(exts) do
         local extName = string.match(ext, baseDir .. "/(.+)/?")
-        if enabledExts[extName:lower()] then
+        if extName and enabledExts[extName:lower()] then
             print("Adding include dirs for: " .. extName)
             table.insert(incs, ext)
             table.insert(incs, ext .. "/internal")
 
-            -- file_dialog includeDirs
             if extName == "file_dialog" then
                 table.insert(incs, ext .. "/internal/libs/lunasvg/include")
                 table.insert(incs, ext .. "/internal/libs/lunasvg/plutovg/include")
             end
-        else
-            -- skipped extName
         end
     end
     return incs
 end
 
 function buildExtFiles(baseDir, enabledExts)
-    local exts = os.matchdirs(baseDir .. "/*")
+    local exts = sortedMatchDirs(baseDir .. "/*")
     local filesList = {}
     for _, ext in ipairs(exts) do
         local extName = string.match(ext, baseDir .. "/(.+)/?")
-        if enabledExts[extName:lower()] then
+        if extName and enabledExts[extName:lower()] then
             print("Adding files for: " .. extName)
             table.insert(filesList, ext .. "/*.h")
             table.insert(filesList, ext .. "/*.cpp")
@@ -75,30 +94,25 @@ function buildExtFiles(baseDir, enabledExts)
             table.insert(filesList, ext .. "/**/*.cpp")
             table.insert(filesList, ext .. "/**/*.inl")
 
-            -- file_dialog files
             if extName == "file_dialog" then
                 table.insert(filesList, ext .. "/internal/libs/**/*.c")
             end
-        else
-            -- skipped extName
         end
     end
     return filesList
 end
 
 function buildExtExcludes(baseDir, enabledExts)
-    local exts = os.matchdirs(baseDir .. "/*")
+    local exts = sortedMatchDirs(baseDir .. "/*")
     local filesList = {}
     for _, ext in ipairs(exts) do
         local extName = string.match(ext, baseDir .. "/(.+)/?")
-        if enabledExts[extName:lower()] then
+        if extName and enabledExts[extName:lower()] then
             print("Adding excludes for: " .. extName)
             table.insert(filesList, ext .. "/*.local")
             table.insert(filesList, ext .. "/*.local.*")
             table.insert(filesList, ext .. "/**/*.local")
             table.insert(filesList, ext .. "/**/*.local.*")
-        else
-            -- skipped extName
         end
     end
     return filesList
@@ -113,26 +127,46 @@ local extIncDirs = buildExtIncludeDirs(dllDir .. "imext", enabledExts)
 local extFiles = buildExtFiles(dllDir .. "imext", enabledExts)
 local extExcludes = buildExtExcludes(dllDir .. "imext", enabledExts)
 
+local _vpaths = {}
+
+local function applySortedVpaths(vpathMap)
+    local keys = {}
+    for k, _ in pairs(vpathMap) do
+        table.insert(keys, k)
+    end
+    table.sort(keys)
+
+    for _, k in ipairs(keys) do
+        local patterns = vpathMap[k]
+        if type(patterns) == "table" then
+            table.sort(patterns)
+        end
+        vpaths({ [k] = patterns })
+    end
+end
+
 function processImext(baseDir)
-    local exts = os.matchdirs(baseDir .. "/*")
+    local exts = sortedMatchDirs(baseDir .. "/*")
     for _, ext in ipairs(exts) do
         local extName = string.match(ext, baseDir .. "/(.+)/?")
-		if enabledExts[extName:lower()] then
-			local pascalCaseExtName = toPascalCase(extName)
-			_vpaths[pascalCaseExtName .. "/Internal"] = {
-				ext .. "/internal/*.*",
-				ext .. "/internal/**/*.*",
-			}
-			_vpaths[pascalCaseExtName .. "/Wrappers"] = {
-				ext .. "/wrappers/*.*",
-				ext .. "/wrappers/**/*.*",
-			}
-			_vpaths[pascalCaseExtName .. "/*"] = {
-				ext .. "/*.h",
-				ext .. "/*.cpp",
-				ext .. "/*.inl",
-			}
-		end
+        if extName and enabledExts[extName:lower()] then
+            local pascalCaseExtName = toPascalCase(extName)
+            _vpaths[pascalCaseExtName] = {
+                ext .. "/*.h",
+                ext .. "/*.cpp",
+                ext .. "/*.inl",
+            }
+            _vpaths[pascalCaseExtName .. "/Internal"] = {
+                ext .. "/internal/*.h",
+                ext .. "/internal/*.cpp",
+                ext .. "/internal/*.inl",
+            }
+            _vpaths[pascalCaseExtName .. "/Wrappers"] = {
+                ext .. "/wrappers/**.h",
+                ext .. "/wrappers/**.cpp",
+                ext .. "/wrappers/**.inl",
+            }
+        end
     end
 end
 
@@ -143,20 +177,34 @@ workspace "dll"
     location(dllDir)
     architecture "x86_64"
 
+    if _ACTION == "gmake" or _ACTION == "gmake2" then
+        if _OPTIONS["target-os"] == "linux" then
+            system "linux"
+        elseif _OPTIONS["target-os"] == "macosx" then
+            system "macosx"
+        end
+    end
+
 project(projectName)
     kind "SharedLib"
     language "C++"
     cppdialect "C++17"
     targetdir(gmProjectExtDir)
-    defines { "GDKEXTENSION_EXPORTS", "__YYDEFINE_EXTENSION_FUNCTIONS__" }
+    defines {
+        "GDKEXTENSION_EXPORTS",
+        "__YYDEFINE_EXTENSION_FUNCTIONS__",
+        "PLUTOVG_BUILD_STATIC",
+        "LUNASVG_BUILD_STATIC"
+    }
 
     includedirs {
         dllDir,
         dllDir .. "internal",
         dllDir .. "imgui",
         dllDir .. "imgui/internal",
-		table.unpack(extIncDirs),
+        table.unpack(extIncDirs),
     }
+
     forceincludes {
         dllDir .. "config.h"
     }
@@ -172,7 +220,7 @@ project(projectName)
         dllDir .. "imgui/**/*.inl",
         dllDir .. "imgui/internal/im*.h",
         dllDir .. "imgui/internal/im*.cpp",
-		table.unpack(extFiles),
+        table.unpack(extFiles),
     }
 
     removefiles {
@@ -182,68 +230,78 @@ project(projectName)
         "**/example/**/*.cpp"
     }
 
-    defines {
-        "PLUTOVG_BUILD_STATIC",
-        "LUNASVG_BUILD_STATIC"
-    }
-
     excludes {
         dllDir .. ".old.*",
         dllDir .. "**/.old.*",
         dllDir .. "**/*.local",
         dllDir .. "**/*.local.*",
-		table.unpack(extExcludes),
+        table.unpack(extExcludes),
     }
 
-	_vpaths = {
-		["Config"] = {
-			dllDir .. "config.h",
-			dllDir .. "internal/gm.h",
-		},
-		["ImGui/*"] = {
-			dllDir .. "imgui/*.h",
-			dllDir .. "imgui/*.cpp",
-		},
-		["ImGui/Internal"] = {
-			dllDir .. "imgui/internal/*.*",
-			dllDir .. "imgui/internal/**/*.*",
-		},
-		["ImGui/Wrappers"] = {
-			dllDir .. "imgui/wrappers/*.*",
-			dllDir .. "imgui/wrappers/**/*.*",
-		},
-        ["ImExt/Other"] = {
+    _vpaths = {
+        ["Config"] = {
+            dllDir .. "config.h",
+            dllDir .. "internal/gm.h",
+        },
+        ["ImGui"] = {
+            dllDir .. "imgui/*.h",
+            dllDir .. "imgui/*.cpp",
+        },
+        ["ImGui/Internal"] = {
+            dllDir .. "imgui/internal/im*.h",
+            dllDir .. "imgui/internal/im*.cpp",
+        },
+        ["ImGui/Wrappers"] = {
+            dllDir .. "imgui/wrappers/**.h",
+            dllDir .. "imgui/wrappers/**.cpp",
+            dllDir .. "imgui/wrappers/**.inl",
+        },
+        ["ImExt/Other/LunaSVG"] = {
+            dllDir .. "imext/file_dialog/internal/libs/lunasvg/include/**.h",
+            dllDir .. "imext/file_dialog/internal/libs/lunasvg/source/**.h",
             dllDir .. "imext/file_dialog/internal/libs/lunasvg/source/**.cpp",
+        },
+        ["ImExt/Other/PlutoVG"] = {
+            dllDir .. "imext/file_dialog/internal/libs/lunasvg/plutovg/include/**.h",
+            dllDir .. "imext/file_dialog/internal/libs/lunasvg/plutovg/source/**.h",
             dllDir .. "imext/file_dialog/internal/libs/lunasvg/plutovg/source/**.c",
         }
-	}
-	processImext(dllDir .. "imext")
-	vpaths(_vpaths)
-	objdir("../../temp/$(ShortProjectName)/$(Platform)/$(Configuration)/")
+    }
 
-	filter "configurations:Debug"
-		defines { "DEBUG" }
-		symbols "On"
-		-- postbuildcommands { "set NO_COLOR=1 && npm run wrappers:gen" }
+    processImext(dllDir .. "imext")
+    applySortedVpaths(_vpaths)
+    objdir("../../temp/$(ShortProjectName)/$(Platform)/$(Configuration)/")
 
-	filter "configurations:Release"
-		defines { "NDEBUG" }
-		optimize "On"
-		-- postbuildcommands { "set NO_COLOR=1 && npm run wrappers:gen" }
+    filter "configurations:Debug"
+        defines { "DEBUG" }
+        symbols "On"
 
-	-- Windows
-	filter { "action:vs*" }
-		defines "OS_Windows"
+    filter "configurations:Release"
+        defines { "NDEBUG" }
+        optimize "On"
 
-	-- Ubuntu
-	filter { "action:gmake*" }
-		if _OPTIONS["os"] == "linux" or os.ishost("linux") then
-			defines "OS_Linux"
-			pic "on"
-			targetextension ".so"
-			buildoptions {
-				"-shared", "-o " .. gmProjectExtDir .. projectName .. ".so", "-Werror",
-			}
-		else
-			defines "OS_Mac"
-		end
+    -- Visual Studio action
+    filter { "action:vs*" }
+        defines { "OS_Windows" }
+        toolset "msc"
+
+    -- Linux (gmake / gmake2)
+    filter { "action:gmake*", "system:linux" }
+        defines { "OS_Linux" }
+        toolset "gcc"
+        pic "On"
+        targetextension ".so"
+        removefiles {
+            dllDir .. "imgui/internal/backends/imgui_impl_win32.*",
+            dllDir .. "imgui/internal/backends/imgui_impl_dx11.*"
+        }
+        buildoptions { "-Werror", "-Wno-trigraphs", "`pkg-config --cflags gtk+-3.0 gio-2.0`" }
+        linkoptions { "`pkg-config --libs gtk+-3.0 gio-2.0`" }
+
+    -- macOS (gmake / gmake2)
+    filter { "action:gmake*", "system:macosx" }
+        defines { "OS_Mac" }
+        toolset "clang"
+        pic "On"
+        targetextension ".dylib"
+        links { "Cocoa.framework", "Metal.framework", "OpenGL.framework", "IOKit.framework" }

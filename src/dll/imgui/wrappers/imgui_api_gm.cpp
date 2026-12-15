@@ -29,7 +29,7 @@ GMFUNC(__imgui_set_current_context) {
 GMFUNC(__imgui_debug_log) {
 	const char* fmt = YYGetString(arg, 0);
 
-	ImGui::DebugLog(fmt);
+	ImGui::DebugLog("%s" ,fmt);
 	Result.kind = VALUE_UNDEFINED;
 }
 
@@ -358,7 +358,7 @@ GMFUNC(__imgui_begin_item_tooltip) {
 
 GMFUNC(__imgui_set_item_tooltip) {
 	const char* text = YYGetString(arg, 0);
-	ImGui::SetItemTooltip(text);
+	ImGui::SetItemTooltip("%s", text);
 	Result.kind = VALUE_UNDEFINED;
 }
 
@@ -555,7 +555,7 @@ GMFUNC(__imgui_get_viewport_id) {
 GMFUNC(__imgui_log_text) {
 	const char* text = YYGetString(arg, 0);
 
-	ImGui::LogText(text);
+	ImGui::LogText("%s", text);
 	Result.kind = VALUE_UNDEFINED;
 }
 

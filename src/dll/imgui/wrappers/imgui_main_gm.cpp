@@ -5,7 +5,9 @@
  */
 GMFUNC(__imgui_initialize) {
 	void* window_handle = YYGetPtr(arg, 0);
+#if defined(_WIN32) || defined(OS_Windows)
 	HWND finaL_window_handle = (HWND)window_handle;
+#endif
 	void* ctx = YYGetPtr(arg, 1);
 	GMDEFAULT(undefined);
 	GMHINT(ImGuiContext);
@@ -18,19 +20,25 @@ GMFUNC(__imgui_initialize) {
 	ImGuiIO& io = ImGui::GetIO();
 
 	ImGuiViewport* main_viewport = ImGui::GetMainViewport();
+#if defined(_WIN32) || defined(OS_Windows)
 	main_viewport->PlatformHandle = finaL_window_handle;
+#else
+	main_viewport->PlatformHandle = window_handle;
+#endif
 
 	RValue* info = YYGetStruct(arg, 2);
 	GMHINT(Struct)
 
-	if (g_KeepAlive == NULL) {
+	if (g_KeepAlive == 0) {
 		g_KeepAlive = CreateDsMap(0, 0);
 	}
 
 	RValue* rvalue;
+#if defined(_WIN32) || defined(OS_Windows)
 	g_pd3dDevice = (ID3D11Device*)(YYStructGetMember(info, "D3DDevice")->ptr);
 	g_pd3dDeviceContext = (ID3D11DeviceContext*)(YYStructGetMember(info, "D3DDeviceContext")->ptr);
-	if (g_ImGuiGFlags == NULL) {
+#endif
+	if (g_ImGuiGFlags == 0) {
 		g_ImGuiGFlags = YYStructGetMember(info, "GFlags")->asReal();
 	}
 
@@ -68,7 +76,8 @@ GMFUNC(__imgui_initialize) {
 	}
 
 	bool ok = true;
-	if (g_ImGuiGFlags & ImGuiGFlags_IMPL_WIN32) { ok = ImGui_ImplWin32_Init(finaL_window_handle); };
+#if defined(_WIN32) || defined(OS_Windows)
+	if (g_ImGuiGFlags & ImGuiGFlags_IMPL_WIN32) { ok = ImGui_ImplWin32_Init(finaL_window_handle); }
 	if (ok) { if (g_ImGuiGFlags & ImGuiGFlags_IMPL_DX11) { ok = ImGui_ImplDX11_Init(g_pd3dDevice, g_pd3dDeviceContext); } }
 	else {
 		io.ConfigFlags = configFlagsPrev;
@@ -81,7 +90,7 @@ GMFUNC(__imgui_initialize) {
 		io.ConfigFlags = configFlagsPrev;
 		Result.ptr = nullptr;
 		return;
-	};
+	}
 	if (!ok) {
 		if (g_ImGuiGFlags & ImGuiGFlags_IMPL_WIN32) ImGui_ImplWin32_Shutdown();
 		if (g_ImGuiGFlags & ImGuiGFlags_IMPL_DX11) ImGui_ImplDX11_Shutdown();
@@ -89,6 +98,16 @@ GMFUNC(__imgui_initialize) {
 		Result.ptr = nullptr;
 		return;
 	}
+#else
+	if (g_ImGuiGFlags & ImGuiGFlags_IMPL_GM) {
+		ok = ImGui_ImplGM_Init(window_handle);
+	}
+	if (!ok) {
+		io.ConfigFlags = configFlagsPrev;
+		Result.ptr = nullptr;
+		return;
+	}
+#endif
 
 	g_ImGuiInitialized = true;
 
@@ -110,13 +129,17 @@ GMFUNC(__imgui_shutdown) {
 
 	ImGuiIO& io = ImGui::GetIO();
 
+#if defined(_WIN32) || defined(OS_Windows)
 	if (g_ImGuiGFlags & ImGuiGFlags_IMPL_DX11) ImGui_ImplDX11_Shutdown();
 	if (g_ImGuiGFlags & ImGuiGFlags_IMPL_WIN32) ImGui_ImplWin32_Shutdown();
+#endif
 	if (g_ImGuiGFlags & ImGuiGFlags_IMPL_GM) ImGui_ImplGM_Shutdown();
 
 	g_ImGuiInitialized = false;
+#if defined(_WIN32) || defined(OS_Windows)
 	g_pd3dDevice = NULL;
 	g_pd3dDeviceContext = NULL;
+#endif
 
 	DestroyDsMap(g_KeepAlive);
 
@@ -153,8 +176,10 @@ GMFUNC(__imgui_new_frame) {
 		UpdateStateFromStruct(state, StateUpdateFlags_DisplaySize | StateUpdateFlags_Framerate | StateUpdateFlags_Time);
 	}
 
+#if defined(_WIN32) || defined(OS_Windows)
 	if (g_ImGuiGFlags & ImGuiGFlags_IMPL_WIN32) ImGui_ImplWin32_NewFrame();
 	if (g_ImGuiGFlags & ImGuiGFlags_IMPL_DX11) ImGui_ImplDX11_NewFrame();
+#endif
 	if (g_ImGuiGFlags & ImGuiGFlags_IMPL_GM) {
 		UpdateStateFromStruct(state, StateUpdateFlags_All);
 		ImGui_ImplGM_NewFrame();
@@ -210,8 +235,10 @@ GMFUNC(__imgui_draw) {
 		UpdateStateFromStruct(state, StateUpdateFlags_Renderer);
 		ImGui_ImplGM_RenderDrawData(g_ImDrawData);
 
+#if defined(_WIN32) || defined(OS_Windows)
 	} else if (g_ImGuiGFlags & ImGuiGFlags_IMPL_DX11) {
 		ImGui_ImplDX11_RenderDrawData(g_ImDrawData);
+#endif
 
 	} else {
 		ShowError("No ImGui renderer set.");

@@ -1,4 +1,3 @@
-#pragma once
 #include "../imgm.h"
 #include "../internal/imgui_node_editor.h"
 

@@ -1,5 +1,7 @@
 /// This file is originally written by TrashBash <github.com/TrashBash>
 
+#include <algorithm>
+
 #include "../internal/imgui_text_editor_utils.cpp"
 #include "../internal/imgui_text_editor.h"
 #include "../internal/imext_text_editor.h"
@@ -219,7 +221,7 @@ GMFUNC(__imext_text_editor_select_line)
 
 	CHECK_EDITOR_BOOL;
 
-	_line = max(0, _line - 1);
+	_line = std::max<int64_t>(0, _line - 1);
 	TextEditor::Coordinates _start, _end;
 
 	_start.mLine	= _line;

@@ -13,6 +13,6 @@ GMFUNC(__imgui_end_tooltip) {
 GMFUNC(__imgui_set_tooltip) {
 	const char* val = YYGetString(arg, 0);
 
-	ImGui::SetTooltip(val);
+	ImGui::SetTooltip("%s", val);
 	Result.kind = VALUE_UNDEFINED;
 }

@@ -1,7 +1,14 @@
 #pragma warning(disable: 4244)
 
 #include <string>
+#if defined(_WIN32) || defined(OS_Windows)
 #include <tchar.h>
+#else
+using TCHAR = char;
+#ifndef _T
+#define _T(x) x
+#endif
+#endif
 #include <imgm.h>
 #include <imgui_impl_gm.h>
 #include <../internal/gm.h>

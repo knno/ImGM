@@ -1,6 +1,6 @@
 # 📦 Using ImGM for Development
 
-This guide will walk you through setting up ImGM locally on your machine so that you can build the ImGM DLL for yourself. This will allow you to maintain the codebase, add new features, and contribute to future development of this tool.
+This guide will walk you through setting up ImGM locally on your machine so that you can build the ImGM DLL for yourself. This will allow you to maintain the codebase, add new features, and contribute to future development of this tool. This guide is written for the Windows platform.
 
 &nbsp;
 
@@ -153,4 +153,12 @@ npm run modules:copy -- --gm
 
 ```bash
 GM_RUNTIME=runtime-2026.0.0.23 imgm modules:copy --gm
+```
+
+### Build for Linux
+
+```bash
+premake5 gmake2 --target-os=linux
+make -C src/dll config=debug -j # debug build
+make -C src/dll config=release -j # release build
 ```

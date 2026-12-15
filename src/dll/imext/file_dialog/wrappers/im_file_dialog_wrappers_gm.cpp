@@ -1,4 +1,3 @@
-#pragma once
 #include "../imgm.h"
 #include "../internal/ImFileDialog.h"
 #include "../internal/ImTheme.h"
@@ -33,6 +32,7 @@ GMFUNC(__imext_file_dialog_setup) {
     g_fileDialogFileTexture = (void*)GetTexture(icon_file_sprite, icon_file_sprite_image_index, TextureType_Sprite);
     g_fileDialogQuickAccessTexture = (void*)GetTexture(icon_quick_access_sprite, icon_quick_access_sprite_image_index, TextureType_Sprite);
 
+#if defined(_WIN32) || defined(OS_Windows)
     if (is_gm_mode && false) {
         ifd::FileDialog::Instance().CreateTexture = [](uint8_t*, int, int, char) -> void* { return nullptr; };
         ifd::FileDialog::Instance().DeleteTexture = [](void*) {};
@@ -70,6 +70,12 @@ GMFUNC(__imext_file_dialog_setup) {
             if (tex) static_cast<ID3D11ShaderResourceView*>(tex)->Release();
         };
     }
+#else
+    (void)is_gm_mode;
+    ifd::FileDialog::Instance().CreateTexture = [](uint8_t*, int, int, char) -> void* { return nullptr; };
+    ifd::FileDialog::Instance().DeleteTexture = [](void*) {};
+#endif
+
     ImTheme::SetupImGuiTheme();
     Result.kind = VALUE_UNDEFINED;
 }

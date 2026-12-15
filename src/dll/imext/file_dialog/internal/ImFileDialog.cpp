@@ -944,7 +944,8 @@ namespace ifd {
     NSBeep();
     #else
     if (system(nullptr)) {
-      system("printf '\a' 2> /dev/null");
+      int ret = system("printf '\a' 2> /dev/null");
+      (void)ret;
     }
     #endif
     return false;
@@ -1828,7 +1829,7 @@ namespace ifd {
           if (!entry.IsDirectory) {
             std::stringstream ss;
             ss << HumanReadable{entry.Size};
-            ImGui::Text(ss.str().c_str());
+            ImGui::Text("%s", ss.str().c_str());
           }
           else ImGui::Text("---");
         }
@@ -2093,7 +2094,7 @@ namespace ifd {
     }
 
     /***** BOTTOM BAR *****/
-    ImGui::Text(with_colon().c_str());
+    ImGui::Text("%s", with_colon().c_str());
     ImGui::SameLine();
     ghc::filesystem::path pathToCheckExistenceFor = m_currentDirectory / m_inputTextbox;
     if (ImGui::InputTextEx("##file_input", without_colon().c_str(), m_inputTextbox, 1024,
