@@ -1,0 +1,22 @@
+name: Build (Pull Request Check)
+
+on:
+    pull_request:
+        types: [opened, synchronize, reopened]
+    workflow_dispatch:
+        inputs:
+            runtime:
+                description: "GameMaker runtime version"
+                default: "2026.0.0.23"
+                required: false
+                type: string
+
+permissions:
+    contents: read
+
+jobs:
+    optional-build-check:
+        uses: ./.github/workflows/build.yml
+        with:
+            runtime: ${{ inputs.runtime || '2026.0.0.23' }}
+        secrets: inherit
