@@ -1,78 +1,73 @@
-// NOTE: Modified for ImGM
-
-#define IFD_USE_SYSTEM_THEME
-
 #include "ImTheme.h"
 #include <imgui.h>
 #include "libs/apifilesystem/filesystem.hpp"
 #include <clocale>
-#if (defined(_WIN32) && defined(IFD_USE_SYSTEM_THEME))
+#include <cstdlib>
+#include <string>
+
+#if defined(_WIN32)
 #include <windows.h>
 #include <dwmapi.h>
-#elif (defined(__APPLE__) && defined(IFD_USE_SYSTEM_THEME))
+#elif (defined(__APPLE__) && defined(__MACH__))
 #include <AppKit/AppKit.h>
-#elif (((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun)) && defined(IFD_USE_SYSTEM_THEME))
+#elif ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
 #include <gio/gio.h>
 #include <gtk/gtk.h>
 #endif
+
 #if (defined(_WIN32) && defined(_MSC_VER))
-#if defined(IFD_USE_SYSTEM_THEME)
 #pragma comment(lib, "dwmapi.lib")
 #pragma comment(lib, "advapi32.lib")
 #endif
-#endif
+
 #if defined(_WIN32)
-#if defined(IFD_USE_SYSTEM_THEME)
 #ifndef DWMWA_USE_IMMERSIVE_DARK_MODE
 #define DWMWA_USE_IMMERSIVE_DARK_MODE 20
-#endif
 #endif
 #endif
 
 namespace {
 
-  #if ((defined(_WIN32) || defined(__APPLE__) || (defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun)) && defined(IFD_USE_SYSTEM_THEME))
   typedef struct {
     float red;
     float green;
     float blue;
   } RGBValues;
-  #endif
 
-  #if (defined(_WIN32) && defined(IFD_USE_SYSTEM_THEME))
+  RGBValues GetWindowColorForMode(ImTheme::ThemeMode theme) {
+    RGBValues result = { 0.0f, 0.0f, 0.0f };
+    if (theme == ImTheme::ThemeMode::Light) {
+      result.red = (float)(243.0f / 255.0f);
+      result.green = (float)(243.0f / 255.0f);
+      result.blue = (float)(243.0f / 255.0f);
+      return result;
+    }
+    result.red = (float)(32.0f / 255.0f);
+    result.green = (float)(32.0f / 255.0f);
+    result.blue = (float)(32.0f / 255.0f);
+    return result;
+  }
+
+  RGBValues GetTextColorForMode(ImTheme::ThemeMode theme) {
+    RGBValues result = { 0.0f, 0.0f, 0.0f };
+    if (theme == ImTheme::ThemeMode::Light) {
+      result.red = (float)(0.0f / 255.0f);
+      result.green = (float)(0.0f / 255.0f);
+      result.blue = (float)(0.0f / 255.0f);
+      return result;
+    }
+    result.red = (float)(255.0f / 255.0f);
+    result.green = (float)(255.0f / 255.0f);
+    result.blue = (float)(255.0f / 255.0f);
+    return result;
+  }
+
+  #if defined(_WIN32)
   BOOL isLightTheme() {
     DWORD value = 1;
     DWORD dataSize = sizeof(value);
     LSTATUS status = RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", L"AppsUseLightTheme", RRF_RT_REG_DWORD, nullptr, &value, &dataSize);
     BOOL result = ((status == ERROR_SUCCESS) ? (value == 1) : TRUE);
-    return result;
-  }
-
-  RGBValues GetWindowColor(ImTheme::ThemeMode theme) {
-    RGBValues result = { 0.0, 0.0, 0.0 };
-    if (theme == ImTheme::ThemeMode::Light) {
-      result.red = (float)(243.0 / 255.0);
-      result.green = (float)(243.0 / 255.0);
-      result.blue = (float)(243.0 / 255.0);
-      return result;
-    }
-    result.red = (float)(32.0 / 255.0);
-    result.green = (float)(32.0 / 255.0);
-    result.blue = (float)(32.0 / 255.0);
-    return result;
-  }
-
-  RGBValues GetTextColor(ImTheme::ThemeMode theme) {
-    RGBValues result = { 0.0, 0.0, 0.0 };
-    if (theme == ImTheme::ThemeMode::Light) {
-      result.red = (float)(0.0 / 255.0);
-      result.green = (float)(0.0 / 255.0);
-      result.blue = (float)(0.0 / 255.0);
-      return result;
-    }
-    result.red = (float)(255.0 / 255.0);
-    result.green = (float)(255.0 / 255.0);
-    result.blue = (float)(255.0 / 255.0);
     return result;
   }
 
@@ -91,54 +86,61 @@ namespace {
   }
 
   RGBValues GetWindowColor() {
-    RGBValues result = { 0.0, 0.0, 0.0 };
+    RGBValues result = { 0.0f, 0.0f, 0.0f };
     if (isLightTheme()) {
-      result.red = (float)(243.0 / 255.0);
-      result.green = (float)(243.0 / 255.0);
-      result.blue = (float)(243.0 / 255.0);
+      result.red = (float)(243.0f / 255.0f);
+      result.green = (float)(243.0f / 255.0f);
+      result.blue = (float)(243.0f / 255.0f);
       return result;
     }
-    result.red = (float)(32.0 / 255.0);
-    result.green = (float)(32.0 / 255.0);
-    result.blue = (float)(32.0 / 255.0);
+    result.red = (float)(32.0f / 255.0f);
+    result.green = (float)(32.0f / 255.0f);
+    result.blue = (float)(32.0f / 255.0f);
     return result;
   }
 
   RGBValues GetTextColor() {
-    RGBValues result = { 0.0, 0.0, 0.0 };
+    RGBValues result = { 0.0f, 0.0f, 0.0f };
     if (isLightTheme()) {
-      result.red = (float)(0.0 / 255.0);
-      result.green = (float)(0.0 / 255.0);
-      result.blue = (float)(0.0 / 255.0);
+      result.red = (float)(0.0f / 255.0f);
+      result.green = (float)(0.0f / 255.0f);
+      result.blue = (float)(0.0f / 255.0f);
       return result;
     }
-    result.red = (float)(255.0 / 255.0);
-    result.green = (float)(255.0 / 255.0);
-    result.blue = (float)(255.0 / 255.0);
+    result.red = (float)(255.0f / 255.0f);
+    result.green = (float)(255.0f / 255.0f);
+    result.blue = (float)(255.0f / 255.0f);
     return result;
   }
 
   RGBValues GetAccentColor() {
     DWORD rgbColor = 0;
     BOOL opaque = FALSE;
-    RGBValues result = { 0.0, 0.0, 0.0 };
+    RGBValues result = { 0.0f, 0.0f, 0.0f };
     if (SUCCEEDED(DwmGetColorizationColor(&rgbColor, &opaque))) {
-      result.red = (float)(((rgbColor >> 16) & 0xFF) / 255.0);
-      result.green = (float)(((rgbColor >> 8) & 0xFF) / 255.0);
-      result.blue = (float)((rgbColor & 0xFF) / 255.0);
+      result.red = (float)(((rgbColor >> 16) & 0xFF) / 255.0f);
+      result.green = (float)(((rgbColor >> 8) & 0xFF) / 255.0f);
+      result.blue = (float)((rgbColor & 0xFF) / 255.0f);
       return result;
     }
-    result.red = (float)(0.0 / 255.0);
-    result.green = (float)(120.0 / 255.0);
-    result.blue = (float)(215.0 / 255.0);
+    result.red = (float)(0.0f / 255.0f);
+    result.green = (float)(120.0f / 255.0f);
+    result.blue = (float)(215.0f / 255.0f);
     return result;
   }
-  #elif ((defined(__APPLE__) && defined(__MACH__)) && defined(IFD_USE_SYSTEM_THEME))
+  #elif (defined(__APPLE__) && defined(__MACH__))
+  BOOL isDarkTheme() {
+    [NSApplication sharedApplication];
+    NSAppearance *appearance = [NSApp effectiveAppearance];
+    NSAppearanceName matched = [appearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]];
+    return [matched isEqualToString:NSAppearanceNameDarkAqua];
+  }
+
   RGBValues GetWindowColor() {
     @autoreleasepool {
       [NSApplication sharedApplication];
-      __block RGBValues result = { 0.0, 0.0, 0.0 };
-      __block CGFloat red = 0.0, green = 0.0, blue = 0.0, alpha = 1.0;
+      __block RGBValues result = { 0.0f, 0.0f, 0.0f };
+      __block CGFloat red = 0.0f, green = 0.0f, blue = 0.0f, alpha = 1.0f;
       [NSApp.effectiveAppearance performAsCurrentDrawingAppearance:^{
         NSColor *windowColor = [NSColor windowBackgroundColor];
         NSColor *rgbColor = [windowColor colorUsingColorSpace:[NSColorSpace sRGBColorSpace]];
@@ -156,8 +158,8 @@ namespace {
   RGBValues GetTextColor() {
     @autoreleasepool {
       [NSApplication sharedApplication];
-      __block RGBValues result = { 0.0, 0.0, 0.0 };
-      __block CGFloat red = 0.0, green = 0.0, blue = 0.0, alpha = 1.0;
+      __block RGBValues result = { 0.0f, 0.0f, 0.0f };
+      __block CGFloat red = 0.0f, green = 0.0f, blue = 0.0f, alpha = 1.0f;
       [NSApp.effectiveAppearance performAsCurrentDrawingAppearance:^{
         NSColor *textColor = [NSColor labelColor];
         NSColor *rgbColor = [textColor colorUsingColorSpace:[NSColorSpace sRGBColorSpace]];
@@ -175,8 +177,8 @@ namespace {
   RGBValues GetAccentColor() {
     @autoreleasepool {
       [NSApplication sharedApplication];
-      __block RGBValues result = { 0.0, 0.0, 0.0 };
-      __block CGFloat red = 0.0, green = 0.0, blue = 0.0, alpha = 1.0;
+      __block RGBValues result = { 0.0f, 0.0f, 0.0f };
+      __block CGFloat red = 0.0f, green = 0.0f, blue = 0.0f, alpha = 1.0f;
       [NSApp.effectiveAppearance performAsCurrentDrawingAppearance:^{
         NSColor *accentColor = [NSColor controlAccentColor];
         NSColor *rgbColor = [accentColor colorUsingColorSpace:[NSColorSpace sRGBColorSpace]];
@@ -190,14 +192,25 @@ namespace {
       return result;
     }
   }
-  #elif (((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun)) && defined(IFD_USE_SYSTEM_THEME))
+  #elif ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
   bool gtkinit = false;
-  bool isDarkTheme() {
+  bool gtkok = false;
+
+  bool ensureGtk() {
     if (!gtkinit) {
-      gtk_init(nullptr, nullptr);
-      setlocale(LC_NUMERIC, "C");
+      gtkinit = true;
+      gtkok = gtk_init_check(nullptr, nullptr);
+      if (gtkok) {
+        setlocale(LC_NUMERIC, "C");
+      }
     }
-    gtkinit = true;
+    return gtkok;
+  }
+
+  bool isDarkTheme() {
+    if (!ensureGtk()) {
+      return false;
+    }
     GtkSettings *settings = gtk_settings_get_default();
     if (!settings) {
       return false;
@@ -218,8 +231,8 @@ namespace {
 
   RGBValues GetWindowColor() {
     bool isLightTheme = !isDarkTheme();
-    RGBValues result = { 0.0, 0.0, 0.0 };
-    GdkRGBA rgbColor = { 0.0, 0.0, 0.0, 1.0 };
+    RGBValues result = { 0.0f, 0.0f, 0.0f };
+    GdkRGBA rgbColor = { 0.0f, 0.0f, 0.0f, 1.0f };
     if (isLightTheme) gdk_rgba_parse(&rgbColor, "#fafafb");
     else gdk_rgba_parse(&rgbColor, "#222226");
     result.red = (float)rgbColor.red;
@@ -230,8 +243,8 @@ namespace {
 
   RGBValues GetTextColor() {
     bool isLightTheme = !isDarkTheme();
-    RGBValues result = { 0.0, 0.0, 0.0 };
-    GdkRGBA rgbColor = { 0.0, 0.0, 0.0, 1.0 };
+    RGBValues result = { 0.0f, 0.0f, 0.0f };
+    GdkRGBA rgbColor = { 0.0f, 0.0f, 0.0f, 1.0f };
     if (isLightTheme) gdk_rgba_parse(&rgbColor, "#000006cc");
     else gdk_rgba_parse(&rgbColor, "#ffffff");
     result.red = (float)rgbColor.red;
@@ -241,13 +254,15 @@ namespace {
   }
 
   RGBValues GetAccentColor() {
-    if (!gtkinit) {
-      gtk_init(nullptr, nullptr);
-      setlocale(LC_NUMERIC, "C");
+    RGBValues result = { 0.0f, 0.0f, 0.0f };
+    GdkRGBA rgbColor = { 0.0f, 0.0f, 0.0f, 1.0f };
+    if (!ensureGtk()) {
+      gdk_rgba_parse(&rgbColor, "#3584e4");
+      result.red = (float)rgbColor.red;
+      result.green = (float)rgbColor.green;
+      result.blue = (float)rgbColor.blue;
+      return result;
     }
-    gtkinit = true;
-    RGBValues result = { 0.0, 0.0, 0.0 };
-    GdkRGBA rgbColor = { 0.0, 0.0, 0.0, 1.0 };
     GtkStyleContext *ctx = gtk_style_context_new();
     GtkWidgetPath *path = gtk_widget_path_new();
     gtk_widget_path_append_type(path, GTK_TYPE_WINDOW);
@@ -346,19 +361,18 @@ namespace {
 
 namespace ImTheme {
 
-  ThemeMode DetectWindowsTheme() {
-    #if (defined(_WIN32) && defined(IFD_USE_SYSTEM_THEME))
+  ThemeMode DetectSystemTheme() {
+    #if defined(_WIN32)
     return isLightTheme() ? ThemeMode::Light : ThemeMode::Dark;
     #else
-    return ThemeMode::Light;
+    return isDarkTheme() ? ThemeMode::Dark : ThemeMode::Light;
     #endif
   }
 
   void SetupImGuiTheme(ThemeMode theme) {
-    #if (defined(_WIN32) && defined(IFD_USE_SYSTEM_THEME))
-    RGBValues tc = GetTextColor(theme);
+    RGBValues tc = GetTextColorForMode(theme);
     RGBValues ac = GetAccentColor();
-    RGBValues wc = GetWindowColor(theme);
+    RGBValues wc = GetWindowColorForMode(theme);
     ngs::fs::environment_set_variable("IMGUI_TEXT_COLOR_0", std::to_string(tc.red));
     ngs::fs::environment_set_variable("IMGUI_TEXT_COLOR_1", std::to_string(tc.green));
     ngs::fs::environment_set_variable("IMGUI_TEXT_COLOR_2", std::to_string(tc.blue));
@@ -374,38 +388,11 @@ namespace ImTheme {
     ngs::fs::environment_set_variable("IMGUI_POPS_COLOR_0", std::to_string(wc.red));
     ngs::fs::environment_set_variable("IMGUI_POPS_COLOR_1", std::to_string(wc.green));
     ngs::fs::environment_set_variable("IMGUI_POPS_COLOR_2", std::to_string(wc.blue));
-    #else
-    (void)theme;
-    #endif
     ApplyEnvironmentTheme();
   }
 
   void SetupImGuiTheme() {
-    #if (defined(_WIN32) && defined(IFD_USE_SYSTEM_THEME))
-    SetupImGuiTheme(DetectWindowsTheme());
-    #elif defined(IFD_USE_SYSTEM_THEME)
-    RGBValues tc = GetTextColor();
-    RGBValues ac = GetAccentColor();
-    RGBValues wc = GetWindowColor();
-    ngs::fs::environment_set_variable("IMGUI_TEXT_COLOR_0", std::to_string(tc.red));
-    ngs::fs::environment_set_variable("IMGUI_TEXT_COLOR_1", std::to_string(tc.green));
-    ngs::fs::environment_set_variable("IMGUI_TEXT_COLOR_2", std::to_string(tc.blue));
-    ngs::fs::environment_set_variable("IMGUI_HEAD_COLOR_0", std::to_string(ac.red));
-    ngs::fs::environment_set_variable("IMGUI_HEAD_COLOR_1", std::to_string(ac.green));
-    ngs::fs::environment_set_variable("IMGUI_HEAD_COLOR_2", std::to_string(ac.blue));
-    ngs::fs::environment_set_variable("IMGUI_AREA_COLOR_0", std::to_string(ac.red));
-    ngs::fs::environment_set_variable("IMGUI_AREA_COLOR_1", std::to_string(ac.green));
-    ngs::fs::environment_set_variable("IMGUI_AREA_COLOR_2", std::to_string(ac.blue));
-    ngs::fs::environment_set_variable("IMGUI_BODY_COLOR_0", std::to_string(wc.red));
-    ngs::fs::environment_set_variable("IMGUI_BODY_COLOR_1", std::to_string(wc.green));
-    ngs::fs::environment_set_variable("IMGUI_BODY_COLOR_2", std::to_string(wc.blue));
-    ngs::fs::environment_set_variable("IMGUI_POPS_COLOR_0", std::to_string(wc.red));
-    ngs::fs::environment_set_variable("IMGUI_POPS_COLOR_1", std::to_string(wc.green));
-    ngs::fs::environment_set_variable("IMGUI_POPS_COLOR_2", std::to_string(wc.blue));
-    ApplyEnvironmentTheme();
-    #else
-    ApplyEnvironmentTheme();
-    #endif
+    SetupImGuiTheme(DetectSystemTheme());
     float text_0 = strtof(ngs::fs::environment_get_variable("IMGUI_TEXT_COLOR_0").c_str(), nullptr);
     float text_1 = strtof(ngs::fs::environment_get_variable("IMGUI_TEXT_COLOR_1").c_str(), nullptr);
     float text_2 = strtof(ngs::fs::environment_get_variable("IMGUI_TEXT_COLOR_2").c_str(), nullptr);
@@ -427,7 +414,7 @@ namespace ImTheme {
     static ImVec3 color_for_body = ImVec3(body_0, body_1, body_2);
     static ImVec3 color_for_pops = ImVec3(pops_0, pops_1, pops_2);
     imgui_easy_theming(color_for_text, color_for_head, color_for_area, color_for_body, color_for_pops);
-    #if (defined(_WIN32) && defined(IFD_USE_SYSTEM_THEME))
+    #if defined(_WIN32)
     EnumWindows(EnumWindowsProc, 0);
     #endif
   }

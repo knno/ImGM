@@ -5,7 +5,7 @@ namespace ImTheme {
     Dark = 1
   };
 
-  ThemeMode DetectWindowsTheme();
+  ThemeMode DetectSystemTheme();
 
   void SetupImGuiTheme();
   void SetupImGuiTheme(ThemeMode theme);
