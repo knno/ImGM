@@ -24,9 +24,6 @@
 
 */
 
-// NOTE: Modified for ImGM
-#define IFD_USE_SYSTEM_THEME
-
 #if defined(_WIN32)
 #if defined(_MSC_VER)
 #ifndef _CRT_SECURE_NO_WARNINGS
@@ -65,25 +62,21 @@
 #include "./libs/stb/stb_image.h"
 #include "./libs/stb/stb_image_write.h"
 
-#if (((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun)) && defined(IFD_USE_SYSTEM_THEME))
+#if ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
 #include <lunasvg.h>
 #endif
 
 #if defined(_WIN32)
 #include <windows.h>
-#if defined(IFD_USE_SYSTEM_THEME)
 #include <shellapi.h>
-#endif
 #include <lmcons.h>
-#if defined(IFD_USE_SYSTEM_THEME)
 #if defined(_MSC_VER)
 #pragma comment(lib, "shell32.lib")
-#endif
 #endif
 #else
 #if (defined(__MACH__) && defined(__APPLE__))
 #include <AppKit/AppKit.h>
-#elif (((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun)) && defined(IFD_USE_SYSTEM_THEME))
+#elif ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
 #include <gio/gio.h>
 #include <gtk/gtk.h>
 #endif
@@ -96,7 +89,7 @@
 #define DEFAULT_ICON_SIZE 32
 #define PI 3.141592f
 
-#if (((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun)) && defined(IFD_USE_SYSTEM_THEME))
+#if ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
 using namespace lunasvg;
 #endif
 
@@ -1016,7 +1009,7 @@ namespace ifd {
         return isDir ? reinterpret_cast<void*>(g_fileDialogFolderTexture) : reinterpret_cast<void*>(g_fileDialogFileTexture);
     }
 
-    #if (defined(_WIN32) && defined(IFD_USE_SYSTEM_THEME))
+    #if defined(_WIN32)
     if (m_icons.count(path.string()) > 0)
       return m_icons[path.string()];
 
@@ -1090,7 +1083,7 @@ namespace ifd {
     }
 
     return m_icons[pathU8];
-    #elif ((defined(__APPLE__) && defined(__MACH__)) && defined(IFD_USE_SYSTEM_THEME))
+    #elif (defined(__APPLE__) && defined(__MACH__))
     if (m_icons.count(path.string()) > 0)
       return m_icons[path.string()];
 
@@ -1185,7 +1178,7 @@ namespace ifd {
     [icon unlockFocus];
 
     return m_icons[pathU8];
-    #elif (((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun)) && defined(IFD_USE_SYSTEM_THEME))
+    #elif ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
     if (m_icons.count(path.string()) > 0)
       return m_icons[path.string()];
 
