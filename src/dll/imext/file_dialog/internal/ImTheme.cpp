@@ -124,11 +124,10 @@ namespace {
   }
   #elif (defined(__APPLE__) && defined(__MACH__))
   BOOL isDarkTheme() {
-      NSAppearance *appearance = [NSApp effectiveAppearance];
-      NSAppearanceName matched = [appearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]];
-      return [matched isEqualToString:NSAppearanceNameDarkAqua];
-    }
-    return NO;
+    [NSApplication sharedApplication];
+    NSAppearance *appearance = [NSApp effectiveAppearance];
+    NSAppearanceName matched = [appearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]];
+    return [matched isEqualToString:NSAppearanceNameDarkAqua];
   }
 
   RGBValues GetWindowColor() {
