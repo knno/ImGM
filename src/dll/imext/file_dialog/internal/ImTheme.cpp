@@ -10,7 +10,6 @@
 #include <gio/gio.h>
 #include <gtk/gtk.h>
 #endif
-
 #if (defined(_WIN32) && defined(_MSC_VER))
 #pragma comment(lib, "dwmapi.lib")
 #pragma comment(lib, "advapi32.lib")
@@ -38,7 +37,7 @@ namespace {
     return result;
   }
 
-  RGBValues GetWindowColor(ImTheme::ThemeMode theme) {
+  RGBValues GetWindowColorForMode(ImTheme::ThemeMode theme) {
     RGBValues result = { 0.0f, 0.0f, 0.0f };
     if (theme == ImTheme::ThemeMode::Light) {
       result.red = (float)(243.0f / 255.0f);
@@ -131,7 +130,7 @@ namespace {
     return [matched isEqualToString:NSAppearanceNameDarkAqua];
   }
 
-  RGBValues GetWindowColor() {
+  RGBValues GetWindowColorForMode(ImTheme::ThemeMode theme) {
     @autoreleasepool {
       [NSApplication sharedApplication];
       __block RGBValues result = { 0.0f, 0.0f, 0.0f };
@@ -150,7 +149,7 @@ namespace {
     }
   }
 
-  RGBValues GetTextColor() {
+  RGBValues GetTextColorForMode(ImTheme::ThemeMode theme) {
     @autoreleasepool {
       [NSApplication sharedApplication];
       __block RGBValues result = { 0.0f, 0.0f, 0.0f };
@@ -224,7 +223,7 @@ namespace {
     return is_dark;
   }
 
-  RGBValues GetWindowColor() {
+  RGBValues GetWindowColorForMode(ImTheme::ThemeMode theme) {
     bool isLightTheme = !isDarkTheme();
     RGBValues result = { 0.0f, 0.0f, 0.0f };
     GdkRGBA rgbColor = { 0.0f, 0.0f, 0.0f, 1.0f };
@@ -236,7 +235,7 @@ namespace {
     return result;
   }
 
-  RGBValues GetTextColor() {
+  RGBValues GetTextColorForMode(ImTheme::ThemeMode theme) {
     bool isLightTheme = !isDarkTheme();
     RGBValues result = { 0.0f, 0.0f, 0.0f };
     GdkRGBA rgbColor = { 0.0f, 0.0f, 0.0f, 1.0f };
