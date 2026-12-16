@@ -10,6 +10,7 @@
 #include <gio/gio.h>
 #include <gtk/gtk.h>
 #endif
+
 #if (defined(_WIN32) && defined(_MSC_VER))
 #pragma comment(lib, "dwmapi.lib")
 #pragma comment(lib, "advapi32.lib")
@@ -51,7 +52,7 @@ namespace {
     return result;
   }
 
-  RGBValues GetTextColor(ImTheme::ThemeMode theme) {
+  RGBValues GetTextColorForMode(ImTheme::ThemeMode theme) {
     RGBValues result = { 0.0f, 0.0f, 0.0f };
     if (theme == ImTheme::ThemeMode::Light) {
       result.red = (float)(0.0f / 255.0f);
@@ -188,12 +189,23 @@ namespace {
   }
   #elif ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
   bool gtkinit = false;
-  bool isDarkTheme() {
+  bool gtkok = false;
+
+  bool ensureGtk() {
     if (!gtkinit) {
-      gtk_init(nullptr, nullptr);
-      setlocale(LC_NUMERIC, "C");
+      gtkinit = true;
+      gtkok = gtk_init_check(nullptr, nullptr);
+      if (gtkok) {
+        setlocale(LC_NUMERIC, "C");
+      }
     }
-    gtkinit = true;
+    return gtkok;
+  }
+
+  bool isDarkTheme() {
+    if (!ensureGtk()) {
+      return false;
+    }
     GtkSettings *settings = gtk_settings_get_default();
     if (!settings) {
       return false;
@@ -237,9 +249,14 @@ namespace {
   }
 
   RGBValues GetAccentColor() {
-    if (!gtkinit) {
-      gtk_init(nullptr, nullptr);
-      setlocale(LC_NUMERIC, "C");
+    RGBValues result = { 0.0f, 0.0f, 0.0f };
+    GdkRGBA rgbColor = { 0.0f, 0.0f, 0.0f, 1.0f };
+    if (!ensureGtk()) {
+      gdk_rgba_parse(&rgbColor, "#3584e4");
+      result.red = (float)rgbColor.red;
+      result.green = (float)rgbColor.green;
+      result.blue = (float)rgbColor.blue;
+      return result;
     }
     gtkinit = true;
     RGBValues result = { 0.0f, 0.0f, 0.0f };
@@ -351,9 +368,9 @@ namespace ImTheme {
   }
 
   void SetupImGuiTheme(ThemeMode theme) {
-    RGBValues tc = GetTextColor(theme);
+    RGBValues tc = GetTextColorForMode(theme);
     RGBValues ac = GetAccentColor();
-    RGBValues wc = GetWindowColor(theme);
+    RGBValues wc = GetWindowColorForMode(theme);
     ngs::fs::environment_set_variable("IMGUI_TEXT_COLOR_0", std::to_string(tc.red));
     ngs::fs::environment_set_variable("IMGUI_TEXT_COLOR_1", std::to_string(tc.green));
     ngs::fs::environment_set_variable("IMGUI_TEXT_COLOR_2", std::to_string(tc.blue));

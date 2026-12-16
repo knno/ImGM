@@ -8,6 +8,7 @@ on:
                 description: "Target runtime"
                 default: "2026.0.0.23"
                 required: false
+                type: string
     workflow_call:
         inputs:
             runtime:
@@ -15,8 +16,10 @@ on:
                 default: "2026.0.0.23"
                 required: false
                 type: string
+
 permissions:
     contents: write
+
 env:
     PROJECT_NAME: "ImGM"
     CMAKE_VERSION: "4.4.3"
@@ -60,7 +63,7 @@ jobs:
               with:
                   python-version: "3.12"
 
-            - name: Install Python Dependencies
+            - name: Install Dependencies
               run: |
                   npm ci
                   pip install -r requirements.txt
@@ -281,7 +284,7 @@ jobs:
                   config: Test
 
             - name: Igor Build (macOS)
-              if: runner.os == 'macOS'
+              if: runner.os == 'macos'
               id: igor-build-mac
               uses: bscotch/igor-build@main
               timeout-minutes: 20

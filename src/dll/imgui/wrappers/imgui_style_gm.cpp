@@ -18,7 +18,7 @@ GMFUNC(__imgui_style_colors_classic) {
 
 GMFUNC(__imgui_get_detected_theme) {
 	Result.kind = VALUE_REAL;
-	Result.val = static_cast<double>(ImTheme::DetectWindowsTheme());
+	Result.val = static_cast<double>(ImTheme::DetectSystemTheme());
 }
 
 GMFUNC(__imgui_push_style_color) {
