@@ -258,8 +258,6 @@ namespace {
       return result;
     }
     gtkinit = true;
-    RGBValues result = { 0.0f, 0.0f, 0.0f };
-    GdkRGBA rgbColor = { 0.0f, 0.0f, 0.0f, 1.0f };
     GtkStyleContext *ctx = gtk_style_context_new();
     GtkWidgetPath *path = gtk_widget_path_new();
     gtk_widget_path_append_type(path, GTK_TYPE_WINDOW);
