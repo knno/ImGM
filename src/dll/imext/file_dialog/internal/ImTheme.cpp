@@ -5,8 +5,9 @@
 #if defined(_WIN32)
 #include <windows.h>
 #include <dwmapi.h>
+#elif (defined(__APPLE__) && defined(__MACH__))
 #include <AppKit/AppKit.h>
-#elif ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
+#elif (defined(__linux__) && !defined(__ANDROID__))
 #include <gio/gio.h>
 #include <gtk/gtk.h>
 #endif
@@ -186,7 +187,7 @@ namespace {
       return result;
     }
   }
-  #elif ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
+  #elif (defined(__linux__) && !defined(__ANDROID__))
   bool gtkinit = false;
   bool gtkok = false;
 
