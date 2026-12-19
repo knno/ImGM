@@ -295,6 +295,7 @@ project(projectName)
         targetextension ".dll"
         buildoptions { "-Werror", "-Wno-trigraphs" }
         links { "ole32", "gdi32", "shell32", "advapi32", "dwmapi", "uuid", "d3dcompiler" }
+        linkoptions { "-static" }
 
     -- Linux (gmake / gmake2)
     filter { "action:gmake*", "system:linux" }
