@@ -178,7 +178,9 @@ workspace "dll"
     architecture "x86_64"
 
     if _ACTION == "gmake" or _ACTION == "gmake2" then
-        if _OPTIONS["target-os"] == "linux" then
+        if _OPTIONS["target-os"] == "windows" then
+            system "windows"
+        elseif _OPTIONS["target-os"] == "linux" then
             system "linux"
         elseif _OPTIONS["target-os"] == "macosx" then
             system "macosx"
@@ -284,6 +286,16 @@ project(projectName)
     filter { "action:vs*" }
         defines { "OS_Windows" }
         toolset "msc"
+
+
+    -- Windows (gmake / gmake2)
+    filter { "action:gmake*", "system:windows" }
+        defines { "OS_Windows" }
+        toolset "gcc"
+        pic "On"
+        targetextension ".dll"
+        buildoptions { "-Werror", "-Wno-trigraphs" }
+        links { "ole32", "gdi32", "shell32", "advapi32", "dwmapi", "uuid", "d3dcompiler" }
 
     -- Linux (gmake / gmake2)
     filter { "action:gmake*", "system:linux" }
