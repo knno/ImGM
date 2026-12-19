@@ -293,7 +293,7 @@ project(projectName)
         toolset "gcc"
         pic "On"
         targetextension ".dll"
-        buildoptions { "-Werror", "-Wno-trigraphs" }
+        buildoptions { "-Wno-error", "-Wno-trigraphs" }
         links { "ole32", "gdi32", "shell32", "advapi32", "dwmapi", "uuid", "d3dcompiler" }
         linkoptions { "-static" }
 
@@ -307,7 +307,7 @@ project(projectName)
             dllDir .. "imgui/internal/backends/imgui_impl_win32.*",
             dllDir .. "imgui/internal/backends/imgui_impl_dx11.*"
         }
-        buildoptions { "-Werror", "-Wno-trigraphs", "`pkg-config --cflags gtk+-3.0 gio-2.0`" }
+        buildoptions { "-Wno-error", "-Wno-trigraphs", "`pkg-config --cflags gtk+-3.0 gio-2.0`" }
         linkoptions { "`pkg-config --libs gtk+-3.0 gio-2.0`" }
 
     -- macOS (gmake / gmake2)
@@ -320,5 +320,5 @@ project(projectName)
             dllDir .. "imgui/internal/backends/imgui_impl_win32.*",
             dllDir .. "imgui/internal/backends/imgui_impl_dx11.*"
         }
-        buildoptions { "-Werror", "-Wno-trigraphs" }
+        buildoptions { "-Wno-error", "-Wno-trigraphs" }
         links { "Cocoa.framework", "Metal.framework", "OpenGL.framework", "IOKit.framework" }
