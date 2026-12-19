@@ -287,7 +287,6 @@ project(projectName)
         defines { "OS_Windows" }
         toolset "msc"
 
-
     -- Windows (gmake / gmake2)
     filter { "action:gmake*", "system:windows" }
         defines { "OS_Windows" }
