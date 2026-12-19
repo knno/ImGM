@@ -316,4 +316,9 @@ project(projectName)
         toolset "clang"
         pic "On"
         targetextension ".dylib"
+        removefiles {
+            dllDir .. "imgui/internal/backends/imgui_impl_win32.*",
+            dllDir .. "imgui/internal/backends/imgui_impl_dx11.*"
+        }
+        buildoptions { "-Werror", "-Wno-trigraphs" }
         links { "Cocoa.framework", "Metal.framework", "OpenGL.framework", "IOKit.framework" }
