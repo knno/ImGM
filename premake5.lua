@@ -178,7 +178,9 @@ workspace "dll"
     architecture "x86_64"
 
     if _ACTION == "gmake" or _ACTION == "gmake2" then
-        if _OPTIONS["target-os"] == "linux" then
+        if _OPTIONS["target-os"] == "windows" then
+            system "windows"
+        elseif _OPTIONS["target-os"] == "linux" then
             system "linux"
         elseif _OPTIONS["target-os"] == "macosx" then
             system "macosx"
@@ -285,6 +287,16 @@ project(projectName)
         defines { "OS_Windows" }
         toolset "msc"
 
+    -- Windows (gmake / gmake2)
+    filter { "action:gmake*", "system:windows" }
+        defines { "OS_Windows" }
+        toolset "gcc"
+        pic "On"
+        targetextension ".dll"
+        buildoptions { "-Wno-error", "-Wno-trigraphs" }
+        links { "ole32", "gdi32", "shell32", "advapi32", "dwmapi", "uuid", "d3dcompiler" }
+        linkoptions { "-static" }
+
     -- Linux (gmake / gmake2)
     filter { "action:gmake*", "system:linux" }
         defines { "OS_Linux" }
@@ -295,7 +307,7 @@ project(projectName)
             dllDir .. "imgui/internal/backends/imgui_impl_win32.*",
             dllDir .. "imgui/internal/backends/imgui_impl_dx11.*"
         }
-        buildoptions { "-Werror", "-Wno-trigraphs", "`pkg-config --cflags gtk+-3.0 gio-2.0`" }
+        buildoptions { "-Wno-error", "-Wno-trigraphs", "`pkg-config --cflags gtk+-3.0 gio-2.0`" }
         linkoptions { "`pkg-config --libs gtk+-3.0 gio-2.0`" }
 
     -- macOS (gmake / gmake2)
@@ -304,4 +316,9 @@ project(projectName)
         toolset "clang"
         pic "On"
         targetextension ".dylib"
+        removefiles {
+            dllDir .. "imgui/internal/backends/imgui_impl_win32.*",
+            dllDir .. "imgui/internal/backends/imgui_impl_dx11.*"
+        }
+        buildoptions { "-Wno-error", "-Wno-trigraphs" }
         links { "Cocoa.framework", "Metal.framework", "OpenGL.framework", "IOKit.framework" }

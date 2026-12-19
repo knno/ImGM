@@ -2,24 +2,19 @@
 #include <imgui.h>
 #include "libs/apifilesystem/filesystem.hpp"
 #include <clocale>
-#include <cstdlib>
-#include <string>
-
 #if defined(_WIN32)
 #include <windows.h>
 #include <dwmapi.h>
 #elif (defined(__APPLE__) && defined(__MACH__))
 #include <AppKit/AppKit.h>
-#elif ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
+#elif (defined(__linux__) && !defined(__ANDROID__))
 #include <gio/gio.h>
 #include <gtk/gtk.h>
 #endif
-
 #if (defined(_WIN32) && defined(_MSC_VER))
 #pragma comment(lib, "dwmapi.lib")
 #pragma comment(lib, "advapi32.lib")
 #endif
-
 #if defined(_WIN32)
 #ifndef DWMWA_USE_IMMERSIVE_DARK_MODE
 #define DWMWA_USE_IMMERSIVE_DARK_MODE 20
@@ -33,6 +28,15 @@ namespace {
     float green;
     float blue;
   } RGBValues;
+
+  #if defined(_WIN32)
+  BOOL isLightTheme() {
+    DWORD value = 1;
+    DWORD dataSize = sizeof(value);
+    LSTATUS status = RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", L"AppsUseLightTheme", RRF_RT_REG_DWORD, nullptr, &value, &dataSize);
+    BOOL result = ((status == ERROR_SUCCESS) ? (value == 1) : TRUE);
+    return result;
+  }
 
   RGBValues GetWindowColorForMode(ImTheme::ThemeMode theme) {
     RGBValues result = { 0.0f, 0.0f, 0.0f };
@@ -59,15 +63,6 @@ namespace {
     result.red = (float)(255.0f / 255.0f);
     result.green = (float)(255.0f / 255.0f);
     result.blue = (float)(255.0f / 255.0f);
-    return result;
-  }
-
-  #if defined(_WIN32)
-  BOOL isLightTheme() {
-    DWORD value = 1;
-    DWORD dataSize = sizeof(value);
-    LSTATUS status = RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", L"AppsUseLightTheme", RRF_RT_REG_DWORD, nullptr, &value, &dataSize);
-    BOOL result = ((status == ERROR_SUCCESS) ? (value == 1) : TRUE);
     return result;
   }
 
@@ -136,7 +131,7 @@ namespace {
     return [matched isEqualToString:NSAppearanceNameDarkAqua];
   }
 
-  RGBValues GetWindowColor() {
+  RGBValues GetWindowColorForMode(ImTheme::ThemeMode theme) {
     @autoreleasepool {
       [NSApplication sharedApplication];
       __block RGBValues result = { 0.0f, 0.0f, 0.0f };
@@ -155,7 +150,7 @@ namespace {
     }
   }
 
-  RGBValues GetTextColor() {
+  RGBValues GetTextColorForMode(ImTheme::ThemeMode theme) {
     @autoreleasepool {
       [NSApplication sharedApplication];
       __block RGBValues result = { 0.0f, 0.0f, 0.0f };
@@ -192,7 +187,7 @@ namespace {
       return result;
     }
   }
-  #elif ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
+  #elif (defined(__linux__) && !defined(__ANDROID__))
   bool gtkinit = false;
   bool gtkok = false;
 
@@ -229,7 +224,7 @@ namespace {
     return is_dark;
   }
 
-  RGBValues GetWindowColor() {
+  RGBValues GetWindowColorForMode(ImTheme::ThemeMode theme) {
     bool isLightTheme = !isDarkTheme();
     RGBValues result = { 0.0f, 0.0f, 0.0f };
     GdkRGBA rgbColor = { 0.0f, 0.0f, 0.0f, 1.0f };
@@ -241,7 +236,7 @@ namespace {
     return result;
   }
 
-  RGBValues GetTextColor() {
+  RGBValues GetTextColorForMode(ImTheme::ThemeMode theme) {
     bool isLightTheme = !isDarkTheme();
     RGBValues result = { 0.0f, 0.0f, 0.0f };
     GdkRGBA rgbColor = { 0.0f, 0.0f, 0.0f, 1.0f };
@@ -263,6 +258,7 @@ namespace {
       result.blue = (float)rgbColor.blue;
       return result;
     }
+    gtkinit = true;
     GtkStyleContext *ctx = gtk_style_context_new();
     GtkWidgetPath *path = gtk_widget_path_new();
     gtk_widget_path_append_type(path, GTK_TYPE_WINDOW);

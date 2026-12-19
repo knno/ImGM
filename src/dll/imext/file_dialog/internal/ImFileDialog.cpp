@@ -24,8 +24,6 @@
 
 */
 
-// NOTE: Modified for ImGM
-
 #if defined(_WIN32)
 #if defined(_MSC_VER)
 #ifndef _CRT_SECURE_NO_WARNINGS
@@ -64,7 +62,7 @@
 #include "./libs/stb/stb_image.h"
 #include "./libs/stb/stb_image_write.h"
 
-#if ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
+#if (defined(__linux__) && !defined(__ANDROID__))
 #include <lunasvg.h>
 #endif
 
@@ -76,9 +74,9 @@
 #pragma comment(lib, "shell32.lib")
 #endif
 #else
-#if (defined(__MACH__) && defined(__APPLE__))
+#if (defined(__APPLE__) && defined(__MACH__))
 #include <AppKit/AppKit.h>
-#elif ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
+#elif (defined(__linux__) && !defined(__ANDROID__))
 #include <gio/gio.h>
 #include <gtk/gtk.h>
 #endif
@@ -91,7 +89,7 @@
 #define DEFAULT_ICON_SIZE 32
 #define PI 3.141592f
 
-#if ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
+#if (defined(__linux__) && !defined(__ANDROID__))
 using namespace lunasvg;
 #endif
 
@@ -935,7 +933,7 @@ namespace ifd {
     failure:
     #ifdef _WIN32
     MessageBeep(MB_ICONERROR);
-    #elif (defined(__MACH__) && defined(__APPLE__))
+    #elif (defined(__APPLE__) && defined(__MACH__))
     NSBeep();
     #else
     if (system(nullptr)) {
@@ -1180,7 +1178,7 @@ namespace ifd {
     [icon unlockFocus];
 
     return m_icons[pathU8];
-    #elif ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
+    #elif (defined(__linux__) && !defined(__ANDROID__))
     if (m_icons.count(path.string()) > 0)
       return m_icons[path.string()];
 
