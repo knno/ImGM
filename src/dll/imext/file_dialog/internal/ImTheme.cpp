@@ -91,42 +91,6 @@ namespace {
     return result;
   }
 
-  RGBValues GetWindowColor() {
-    RGBValues result = { 0.0f, 0.0f, 0.0f };
-    if (isLightTheme()) {
-      result.red = (float)(243.0f / 255.0f);
-      result.green = (float)(243.0f / 255.0f);
-      result.blue = (float)(243.0f / 255.0f);
-      imTheme = isLightTheme();
-      EnumWindows(EnumWindowsProc, 0);
-      return result;
-    }
-    result.red = (float)(32.0f / 255.0f);
-    result.green = (float)(32.0f / 255.0f);
-    result.blue = (float)(32.0f / 255.0f);
-    imTheme = isLightTheme();
-    EnumWindows(EnumWindowsProc, 0);
-    return result;
-  }
-
-  RGBValues GetTextColor() {
-    RGBValues result = { 0.0f, 0.0f, 0.0f };
-    if (isLightTheme()) {
-      result.red = (float)(0.0f / 255.0f);
-      result.green = (float)(0.0f / 255.0f);
-      result.blue = (float)(0.0f / 255.0f);
-      imTheme = isLightTheme();
-      EnumWindows(EnumWindowsProc, 0);
-      return result;
-    }
-    result.red = (float)(255.0f / 255.0f);
-    result.green = (float)(255.0f / 255.0f);
-    result.blue = (float)(255.0f / 255.0f);
-    imTheme = isLightTheme();
-    EnumWindows(EnumWindowsProc, 0);
-    return result;
-  }
-
   RGBValues GetAccentColor() {
     DWORD rgbColor = 0;
     BOOL opaque = FALSE;
