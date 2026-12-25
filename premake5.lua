@@ -264,13 +264,28 @@ project(projectName)
         ["ImGui/Internal"] = {
             dllDir .. "imgui/internal/im*.h",
             dllDir .. "imgui/internal/im*.cpp",
-        },
-        ["ImGui/Wrappers"] = {
-            dllDir .. "imgui/wrappers/**.h",
-            dllDir .. "imgui/wrappers/**.cpp",
-            dllDir .. "imgui/wrappers/**.inl",
         }
-        filter { "action:gmake*", "system:linux" }
+    }
+
+    filter { "action:gmake*", "system:linux" }
+        _vpaths = {
+            ["Config"] = {
+                dllDir .. "config.h",
+                dllDir .. "internal/gm.h",
+            },
+            ["ImGui"] = {
+                dllDir .. "imgui/*.h",
+                dllDir .. "imgui/*.cpp",
+            },
+            ["ImGui/Internal"] = {
+                dllDir .. "imgui/internal/im*.h",
+                dllDir .. "imgui/internal/im*.cpp",
+            },
+            ["ImGui/Wrappers"] = {
+                dllDir .. "imgui/wrappers/**.h",
+                dllDir .. "imgui/wrappers/**.cpp",
+                dllDir .. "imgui/wrappers/**.inl",
+            },
             ["ImExt/Other/LunaSVG"] = {
                 dllDir .. "imext/file_dialog/internal/libs/lunasvg/include/**.h",
                 dllDir .. "imext/file_dialog/internal/libs/lunasvg/source/**.h",
@@ -281,8 +296,8 @@ project(projectName)
                 dllDir .. "imext/file_dialog/internal/libs/lunasvg/plutovg/source/**.h",
                 dllDir .. "imext/file_dialog/internal/libs/lunasvg/plutovg/source/**.c",
             }
-        filter {}
-    }
+        }
+    filter {}
 
     processImext(dllDir .. "imext")
     applySortedVpaths(_vpaths)
