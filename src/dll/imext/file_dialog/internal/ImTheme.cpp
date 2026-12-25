@@ -40,17 +40,36 @@ namespace {
     return result;
   }
 
+  void SwitchThemeRelativeToMode(HWND hWnd, ImTheme::ThemeMode theme) {
+    BOOL isDarkTheme = (theme == ImTheme::ThemeMode::Dark);
+    DwmSetWindowAttribute(hWnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &isDarkTheme, sizeof(isDarkTheme));
+  }
+
+  ImTheme::ThemeMode imTheme = ImTheme::ThemeMode::Light;
+  BOOL CALLBACK EnumWindowsProc(HWND hWnd, LPARAM lParam) {
+    DWORD hWndProcessId = 0;
+    GetWindowThreadProcessId(hWnd, &hWndProcessId);
+    if (hWndProcessId == GetCurrentProcessId()) {
+      SwitchThemeRelativeToMode(HWND hWnd, imTheme);
+    }
+    return TRUE;
+  }
+
   RGBValues GetWindowColorForMode(ImTheme::ThemeMode theme) {
     RGBValues result = { 0.0f, 0.0f, 0.0f };
     if (theme == ImTheme::ThemeMode::Light) {
       result.red = (float)(243.0f / 255.0f);
       result.green = (float)(243.0f / 255.0f);
       result.blue = (float)(243.0f / 255.0f);
+      imTheme = ImTheme::ThemeMode::Light;
+      EnumWindows(EnumWindowsProc, 0);
       return result;
     }
     result.red = (float)(32.0f / 255.0f);
     result.green = (float)(32.0f / 255.0f);
     result.blue = (float)(32.0f / 255.0f);
+    imTheme = ImTheme::ThemeMode::Dark;
+    EnumWindows(EnumWindowsProc, 0);
     return result;
   }
 
@@ -60,26 +79,16 @@ namespace {
       result.red = (float)(0.0f / 255.0f);
       result.green = (float)(0.0f / 255.0f);
       result.blue = (float)(0.0f / 255.0f);
+      imTheme = ImTheme::ThemeMode::Light;
+      EnumWindows(EnumWindowsProc, 0);
       return result;
     }
     result.red = (float)(255.0f / 255.0f);
     result.green = (float)(255.0f / 255.0f);
     result.blue = (float)(255.0f / 255.0f);
+    imTheme = ImTheme::ThemeMode::Dark;
+    EnumWindows(EnumWindowsProc, 0);
     return result;
-  }
-
-  void SwitchToDarkThemeRelativeToCurrentTheme(HWND hWnd) {
-    BOOL isDarkTheme = !isLightTheme();
-    DwmSetWindowAttribute(hWnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &isDarkTheme, sizeof(isDarkTheme));
-  }
-
-  BOOL CALLBACK EnumWindowsProc(HWND hWnd, LPARAM lParam) {
-    DWORD hWndProcessId = 0;
-    GetWindowThreadProcessId(hWnd, &hWndProcessId);
-    if (hWndProcessId == GetCurrentProcessId()) {
-      SwitchToDarkThemeRelativeToCurrentTheme(hWnd);
-    }
-    return TRUE;
   }
 
   RGBValues GetWindowColor() {
@@ -88,11 +97,15 @@ namespace {
       result.red = (float)(243.0f / 255.0f);
       result.green = (float)(243.0f / 255.0f);
       result.blue = (float)(243.0f / 255.0f);
+      imTheme = isLightTheme();
+      EnumWindows(EnumWindowsProc, 0);
       return result;
     }
     result.red = (float)(32.0f / 255.0f);
     result.green = (float)(32.0f / 255.0f);
     result.blue = (float)(32.0f / 255.0f);
+    imTheme = isLightTheme();
+    EnumWindows(EnumWindowsProc, 0);
     return result;
   }
 
@@ -102,11 +115,15 @@ namespace {
       result.red = (float)(0.0f / 255.0f);
       result.green = (float)(0.0f / 255.0f);
       result.blue = (float)(0.0f / 255.0f);
+      imTheme = isLightTheme();
+      EnumWindows(EnumWindowsProc, 0);
       return result;
     }
     result.red = (float)(255.0f / 255.0f);
     result.green = (float)(255.0f / 255.0f);
     result.blue = (float)(255.0f / 255.0f);
+    imTheme = isLightTheme();
+    EnumWindows(EnumWindowsProc, 0);
     return result;
   }
 
@@ -227,7 +244,7 @@ namespace {
   }
 
   RGBValues GetWindowColorForMode(ImTheme::ThemeMode theme) {
-    bool isLightTheme = !isDarkTheme();
+    bool isLightTheme = (theme == ImTheme::ThemeMode::Light);
     RGBValues result = { 0.0f, 0.0f, 0.0f };
     GdkRGBA rgbColor = { 0.0f, 0.0f, 0.0f, 1.0f };
     if (isLightTheme) gdk_rgba_parse(&rgbColor, "#fafafb");
@@ -239,7 +256,7 @@ namespace {
   }
 
   RGBValues GetTextColorForMode(ImTheme::ThemeMode theme) {
-    bool isLightTheme = !isDarkTheme();
+    bool isLightTheme = (theme == ImTheme::ThemeMode::Light);
     RGBValues result = { 0.0f, 0.0f, 0.0f };
     GdkRGBA rgbColor = { 0.0f, 0.0f, 0.0f, 1.0f };
     if (isLightTheme) gdk_rgba_parse(&rgbColor, "#000006cc");
@@ -412,9 +429,6 @@ namespace ImTheme {
     static ImVec3 color_for_body = ImVec3(body_0, body_1, body_2);
     static ImVec3 color_for_pops = ImVec3(pops_0, pops_1, pops_2);
     imgui_easy_theming(color_for_text, color_for_head, color_for_area, color_for_body, color_for_pops);
-    #if defined(_WIN32)
-    EnumWindows(EnumWindowsProc, 0);
-    #endif
   }
 
 } // namespace ImTheme
