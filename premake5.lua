@@ -269,7 +269,7 @@ project(projectName)
             dllDir .. "imgui/wrappers/**.h",
             dllDir .. "imgui/wrappers/**.cpp",
             dllDir .. "imgui/wrappers/**.inl",
-        },
+        }
         filter { "action:gmake*", "system:linux" }
             ["ImExt/Other/LunaSVG"] = {
                 dllDir .. "imext/file_dialog/internal/libs/lunasvg/include/**.h",
