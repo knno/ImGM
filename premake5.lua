@@ -293,9 +293,6 @@ project(projectName)
         toolset "gcc"
         pic "On"
         targetextension ".dll"
-        removefiles {
-            dllDir .. "imext/file_dialog/internal/libs/lunasvg"
-        }
         buildoptions { "-Wno-error", "-Wno-trigraphs" }
         links { "ole32", "gdi32", "shell32", "advapi32", "dwmapi", "uuid", "d3dcompiler" }
         linkoptions { "-static" }
@@ -322,7 +319,6 @@ project(projectName)
         removefiles {
             dllDir .. "imgui/internal/backends/imgui_impl_win32.*",
             dllDir .. "imgui/internal/backends/imgui_impl_dx11.*",
-            dllDir .. "imext/file_dialog/internal/libs/lunasvg"
         }
-        buildoptions { "-ObjC++", "-Wno-error", "-Wno-trigraphs" }
+        buildoptions { "-x c", "-ObjC++", "-Wno-error", "-Wno-trigraphs" }
         links { "Cocoa.framework", "Metal.framework", "OpenGL.framework", "IOKit.framework" }
