@@ -190,6 +190,7 @@ workspace "dll"
 project(projectName)
     kind "SharedLib"
     language "C++"
+    cppdialect "C++17"
     targetdir(gmProjectExtDir)
     defines {
         "GDKEXTENSION_EXPORTS",
@@ -294,9 +295,6 @@ project(projectName)
         targetextension ".dll"
         buildoptions { "-Wno-error", "-Wno-trigraphs" }
         links { "ole32", "gdi32", "shell32", "advapi32", "dwmapi", "uuid", "d3dcompiler" }
-        filter "files:**.cpp or **.cc or **.cxx"
-            buildoptions { "-std=c++17" }
-        filter {}
         linkoptions { "-static" }
 
     -- Linux (gmake / gmake2)
@@ -310,9 +308,6 @@ project(projectName)
             dllDir .. "imgui/internal/backends/imgui_impl_dx11.*"
         }
         buildoptions { "-Wno-error", "-Wno-trigraphs", "`pkg-config --cflags gtk+-3.0 gio-2.0`" }
-        filter "files:**.cpp or **.cc or **.cxx"
-            buildoptions { "-std=c++17" }
-        filter {}
         linkoptions { "`pkg-config --libs gtk+-3.0 gio-2.0`" }
 
     -- macOS (gmake / gmake2)
@@ -326,7 +321,4 @@ project(projectName)
             dllDir .. "imgui/internal/backends/imgui_impl_dx11.*",
         }
         buildoptions { "-x c", "-ObjC++", "-Wno-error", "-Wno-trigraphs" }
-        filter "files:**.cpp or **.cc or **.cxx"
-            buildoptions { "-std=c++17" }
-        filter {}
         links { "Cocoa.framework", "Metal.framework", "OpenGL.framework", "IOKit.framework" }
