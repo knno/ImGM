@@ -50,7 +50,7 @@ namespace {
     DWORD hWndProcessId = 0;
     GetWindowThreadProcessId(hWnd, &hWndProcessId);
     if (hWndProcessId == GetCurrentProcessId()) {
-      SwitchThemeRelativeToMode(HWND hWnd, imTheme);
+      SwitchThemeRelativeToMode(hWnd, imTheme);
     }
     return TRUE;
   }
