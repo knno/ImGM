@@ -72,7 +72,7 @@ function buildExtIncludeDirs(baseDir, enabledExts)
             table.insert(incs, ext .. "/internal")
 
             if extName == "file_dialog" then
-                filter { "system: not (macosx or macOS)" }
+                filter { "system:not (macosx or macOS)" }
                     table.insert(incs, ext .. "/internal/libs/lunasvg/include")
                     table.insert(incs, ext .. "/internal/libs/lunasvg/plutovg/include")
                 filter {}
@@ -198,7 +198,7 @@ project(projectName)
         "GDKEXTENSION_EXPORTS",
         "__YYDEFINE_EXTENSION_FUNCTIONS__"
     }
-    filter { "system: not (macosx or macOS)" }
+    filter { "system:not (macosx or macOS)" }
         defines {
             "PLUTOVG_BUILD_STATIC",
             "LUNASVG_BUILD_STATIC"
@@ -231,7 +231,7 @@ project(projectName)
         table.unpack(extFiles),
     }
 
-    filter { "system: not (macosx or macOS)" }
+    filter { "system:not (macosx or macOS)" }
         removefiles {
             "**/svg2png.c",
             "**/svg2png.cpp",
@@ -267,7 +267,7 @@ project(projectName)
         }
     }
 
-    filter { "system: not (macosx or macOS)" }
+    filter { "system:not (macosx or macOS)" }
         _vpaths = {
             ["Config"] = {
                 dllDir .. "config.h",
