@@ -191,6 +191,7 @@ project(projectName)
     kind "SharedLib"
     language "C++"
     cppdialect "C++17"
+    cdialect "C11"
     targetdir(gmProjectExtDir)
     defines {
         "GDKEXTENSION_EXPORTS",
