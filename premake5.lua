@@ -320,5 +320,5 @@ project(projectName)
             dllDir .. "imgui/internal/backends/imgui_impl_win32.*",
             dllDir .. "imgui/internal/backends/imgui_impl_dx11.*"
         }
-        buildoptions { "-Wno-error", "-Wno-trigraphs" }
+        buildoptions { "-ObjC++", "-Wno-error", "-Wno-trigraphs" }
         links { "Cocoa.framework", "Metal.framework", "OpenGL.framework", "IOKit.framework" }
