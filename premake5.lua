@@ -72,8 +72,10 @@ function buildExtIncludeDirs(baseDir, enabledExts)
             table.insert(incs, ext .. "/internal")
 
             if extName == "file_dialog" then
-                table.insert(incs, ext .. "/internal/libs/lunasvg/include")
-                table.insert(incs, ext .. "/internal/libs/lunasvg/plutovg/include")
+                filter { "action:gmake*", "system:linux" }
+                    table.insert(incs, ext .. "/internal/libs/lunasvg/include")
+                    table.insert(incs, ext .. "/internal/libs/lunasvg/plutovg/include")
+                filter {}
             end
         end
     end
@@ -194,10 +196,14 @@ project(projectName)
     targetdir(gmProjectExtDir)
     defines {
         "GDKEXTENSION_EXPORTS",
-        "__YYDEFINE_EXTENSION_FUNCTIONS__",
-        "PLUTOVG_BUILD_STATIC",
-        "LUNASVG_BUILD_STATIC"
+        "__YYDEFINE_EXTENSION_FUNCTIONS__"
     }
+    filter { "action:gmake*", "system:linux" }
+        defines {
+            "PLUTOVG_BUILD_STATIC",
+            "LUNASVG_BUILD_STATIC"
+        }
+    filter {}
 
     includedirs {
         dllDir,
@@ -225,6 +231,12 @@ project(projectName)
         table.unpack(extFiles),
     }
 
+    filter { "action:gmake*", "system:linux" }
+        removefiles {
+            "**/svg2png.c",
+            "**/svg2png.cpp",
+        }
+    filter {}
     removefiles {
         "**/svg2png.c",
         "**/svg2png.cpp",
@@ -258,16 +270,18 @@ project(projectName)
             dllDir .. "imgui/wrappers/**.cpp",
             dllDir .. "imgui/wrappers/**.inl",
         },
-        ["ImExt/Other/LunaSVG"] = {
-            dllDir .. "imext/file_dialog/internal/libs/lunasvg/include/**.h",
-            dllDir .. "imext/file_dialog/internal/libs/lunasvg/source/**.h",
-            dllDir .. "imext/file_dialog/internal/libs/lunasvg/source/**.cpp",
-        },
-        ["ImExt/Other/PlutoVG"] = {
-            dllDir .. "imext/file_dialog/internal/libs/lunasvg/plutovg/include/**.h",
-            dllDir .. "imext/file_dialog/internal/libs/lunasvg/plutovg/source/**.h",
-            dllDir .. "imext/file_dialog/internal/libs/lunasvg/plutovg/source/**.c",
-        }
+        filter { "action:gmake*", "system:linux" }
+            ["ImExt/Other/LunaSVG"] = {
+                dllDir .. "imext/file_dialog/internal/libs/lunasvg/include/**.h",
+                dllDir .. "imext/file_dialog/internal/libs/lunasvg/source/**.h",
+                dllDir .. "imext/file_dialog/internal/libs/lunasvg/source/**.cpp",
+            },
+            ["ImExt/Other/PlutoVG"] = {
+                dllDir .. "imext/file_dialog/internal/libs/lunasvg/plutovg/include/**.h",
+                dllDir .. "imext/file_dialog/internal/libs/lunasvg/plutovg/source/**.h",
+                dllDir .. "imext/file_dialog/internal/libs/lunasvg/plutovg/source/**.c",
+            }
+        filter {}
     }
 
     processImext(dllDir .. "imext")
