@@ -9,11 +9,20 @@ on:
                 default: "2026.0.0.23"
                 required: false
                 type: string
+            ref:
+                description: "Git ref or SHA to checkout"
+                default: ""
+                required: false
     workflow_call:
         inputs:
             runtime:
                 description: "Target runtime"
                 default: "2026.0.0.23"
+                required: false
+                type: string
+            ref:
+                description: "Git ref or SHA to checkout"
+                default: ""
                 required: false
                 type: string
 
@@ -45,6 +54,7 @@ jobs:
             - name: Checkout
               uses: actions/checkout@v4
               with:
+                  ref: ${{ inputs.ref || github.sha }}
                   submodules: recursive
 
             - name: Setup Node.js
@@ -214,6 +224,7 @@ jobs:
             - name: Checkout
               uses: actions/checkout@v4
               with:
+                  ref: ${{ inputs.ref || github.sha }}
                   submodules: recursive
 
             - name: Download Debug Binaries
@@ -260,7 +271,6 @@ jobs:
                     fi
                   done
             #endregion
-
             #region Build
             - name: Igor Setup
               uses: bscotch/igor-setup@main
