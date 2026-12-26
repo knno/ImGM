@@ -100,7 +100,7 @@ const loggingConfig = {
 const gmConfig = {
 	defaultProgram: "GameMakerStudio2",
 	gmDataPath: path.join(
-		process.env.PROGRAMDATA || "/var/lib" || "/Users/Shared",
+		process.env.PROGRAMDATA || "/Users/Shared" || "/var/lib",
 		"GameMakerStudio2"
 	), // e.g. C:/ProgramData/GameMakerStudio2/
 	projectDir: "src/gm/ImGM/",
