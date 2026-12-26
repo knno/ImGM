@@ -2,6 +2,7 @@ import fs from "fs"
 import Path from "path"
 
 import Config from "../config.js"
+import { _getGmDataBasePath } from "../defaults.js"
 import ImGMError from "./class/error.js"
 import Logger from "./logging.js"
 
@@ -22,9 +23,13 @@ export function getGmDataDir(gmName = Config.gm.defaultProgram, env = process.en
 		candidates.push(Path.join(env.GM_DATA, "..", gmName))
 	}
 
-	if (Config.gm.gmDataPath) {
+	if (typeof Config.gm.gmDataPath != undefined && Config.gm.gmDataPath) {
 		candidates.push(Path.join(Config.gm.gmDataPath, gmName))
 		candidates.push(Path.join(Config.gm.gmDataPath, "..", gmName))
+	} else {
+		// per OS
+		candidates.push(Path.join(_getGmDataBasePath(), gmName))
+		candidates.push(Path.join(_getGmDataBasePath(), "..", gmName))
 	}
 
 	for (const dir of candidates) {

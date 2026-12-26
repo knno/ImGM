@@ -1,8 +1,21 @@
-import path from "path"
+import path from "path";
+import { getOSType } from "./lib/utils/operating-system.js";
 
 export const projectRoot =
 	path.dirname(process.env.npm_package_json) ?? // resolve root: npm run
 	path.join(import.meta.dirname, "../../../") // resolve root: node ES module
+
+export function _getGmDataBasePath() {
+	let x = getOSType();
+	switch (x) {
+		case "windows":
+			return process.env.PROGRAMDATA;
+		case "macos":
+			return "/Users/Shared";
+		case "linux":
+			return "/var/lib";
+	}
+}
 
 /**
  * modules configs (Config.modules.*)
@@ -99,10 +112,6 @@ const loggingConfig = {
 
 const gmConfig = {
 	defaultProgram: "GameMakerStudio2",
-	gmDataPath: path.join(
-		process.env.PROGRAMDATA || "/var/lib",
-		"GameMakerStudio2"
-	), // e.g. C:/ProgramData/GameMakerStudio2/
 	projectDir: "src/gm/ImGM/",
 }
 

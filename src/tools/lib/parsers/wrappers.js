@@ -4,12 +4,14 @@ import Config from "../../config.js"
 import { BaseFunction, BaseFunctionArgument } from "../class/base-functions.js"
 import ImGMError from "../class/error.js"
 import Name from "../class/name.js"
+import Logger from "../logging.js"
 import { getChildModules, Module, nameFromHandle, toHandle } from "../modules.js"
 import { CppKeywords, TokenType } from "../parsers/langs/cpp.js"
 import { Program } from "../program.js"
 import * as str from "../utils/string.js"
 import { BaseParser } from "./base.js"
-import Logger from "../logging.js"
+
+export const DLLNAME = "ImGM.dll";
 
 // #region API
 export const GMMOD = Config.dll.modifierDirective
@@ -1718,11 +1720,10 @@ export function updateGMExtensionWrappers(fullApi, extensionFile) {
 		)
 	}
 
-	const dllName = "imgm.dll"
-	const index = extension.files.findIndex((f) => f.filename === dllName)
+	const index = extension.files.findIndex((f) => f.filename === DLLNAME)
 	if (index === -1) {
 		throw new ImGMError(
-			`Missing DLL entry "${dllName}" in "${extensionFile.name}"`
+			`Missing DLL entry "${DLLNAME}" in "${extensionFile.name}"`
 		)
 	}
 
@@ -1798,7 +1799,7 @@ export function updateGMExtensionWrappers(fullApi, extensionFile) {
 
 	let output = JSON.stringify(extensionClone, null, 2)
 
-	const pat = `\\{(?<sf>[\\n\\s]*)\\"\\$GMExtensionFile\\"[\\n\\s]*:[\\s\\S]*?\\"filename\\"[\\n\\s]*:[\\n\\s]*\\"${dllName}\\"[\\s\\S]*?\\"functions\\"[\\n\\s]*:[\\n\\s]*\\[(?<sw>\\s*)(?<functions>([^\\[\\]]|\\][^}]|\\"[^\\"\\\\\\\\]*(?:\\\\\\\\.[^\\"\\\\]*)*\\"|\\\\{[^}]*\\\\})*?)\\][\\s\\S]*?\\}`;
+	const pat = `\\{(?<sf>[\\n\\s]*)\\"\\$GMExtensionFile\\"[\\n\\s]*:[\\s\\S]*?\\"filename\\"[\\n\\s]*:[\\n\\s]*\\"${DLLNAME}\\"[\\s\\S]*?\\"functions\\"[\\n\\s]*:[\\n\\s]*\\[(?<sw>\\s*)(?<functions>([^\\[\\]]|\\][^}]|\\"[^\\"\\\\\\\\]*(?:\\\\\\\\.[^\\"\\\\]*)*\\"|\\\\{[^}]*\\\\})*?)\\][\\s\\S]*?\\}`;
 	const outputRegex = new RegExp(pat, 'g')
 	let fileTextMatch = outputRegex.exec(output);
 
@@ -1846,10 +1847,9 @@ export function getInjectedWrappers(extensionFile) {
 		)
 	}
 
-	const dllName = "imgm.dll"
-	const index = extension.files.findIndex((f) => f.filename === dllName)
+	const index = extension.files.findIndex((f) => f.filename === DLLNAME)
 	if (index === -1) {
-		throw new ImGMError(`Missing DLL entry "${dllName}" in "${extensionFile.name}"`)
+		throw new ImGMError(`Missing DLL entry "${DLLNAME}" in "${extensionFile.name}"`)
 	}
 
 	const resource = extension.files[index]
@@ -1864,10 +1864,9 @@ export function getUnusedWrappers(fullApi, extensionFile) {
 		)
 	}
 
-	const dllName = "imgm.dll"
-	const index = extension.files.findIndex((f) => f.filename === dllName)
+	const index = extension.files.findIndex((f) => f.filename === DLLNAME)
 	if (index === -1) {
-		throw new ImGMError(`Missing DLL entry "${dllName}" in "${extensionFile.name}"`)
+		throw new ImGMError(`Missing DLL entry "${DLLNAME}" in "${extensionFile.name}"`)
 	}
 
 	const resource = extension.files[index]
