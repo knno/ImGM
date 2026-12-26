@@ -645,7 +645,6 @@
         {"$GMProxyFile":"","%Name":"libImGM.dylib","name":"libImGM.dylib","resourceType":"GMProxyFile","resourceVersion":"2.0","TargetMask":1,},
         {"$GMProxyFile":"","%Name":"libImGM.so","name":"libImGM.so","resourceType":"GMProxyFile","resourceVersion":"2.0","TargetMask":7,},
       ],"resourceType":"GMExtensionFile","resourceVersion":"2.0","uncompress":false,"usesRunnerInterface":true,},
-      ],
       "resourceType":"GMExtensionFile",
       "resourceVersion":"2.0",
       "uncompress":false,
