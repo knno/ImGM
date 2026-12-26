@@ -115,13 +115,11 @@ namespace {
   }
 
   void SwitchThemeRelativeToMode(ImTheme::ThemeMode theme) {
-    NSWindow *window = [[NSApplication sharedApplication] mainWindow];
-    if (window) {
-      if (theme == ImTheme::ThemeMode::Light) {
-        window.appearance = [NSAppearance appearanceNamed:NSAppearanceNameAqua];
-      } else {
-        window.appearance = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
-      }
+    [NSApplication sharedApplication];
+    if (theme == ImTheme::ThemeMode::Light) {
+      NSApp.appearance = [NSAppearance appearanceNamed:NSAppearanceNameAqua];
+    } else {
+      NSApp.appearance = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
     }
   }
 
@@ -210,6 +208,11 @@ namespace {
     }
     g_free(theme_name);
     return is_dark;
+  }
+
+  void SwitchThemeRelativeToMode(ImTheme::ThemeMode theme) {
+    GtkSettings* settings = gtk_settings_get_default();
+    g_object_set(settings, "gtk-application-prefer-dark-theme", (theme == ImTheme::ThemeMode::Dark) ? TRUE : FALSE, nullptr);
   }
 
   RGBValues GetWindowColorForMode(ImTheme::ThemeMode theme) {
