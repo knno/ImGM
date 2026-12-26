@@ -72,8 +72,10 @@ function buildExtIncludeDirs(baseDir, enabledExts)
             table.insert(incs, ext .. "/internal")
 
             if extName == "file_dialog" then
-                table.insert(incs, ext .. "/internal/libs/lunasvg/include")
-                table.insert(incs, ext .. "/internal/libs/lunasvg/plutovg/include")
+                filter { "system:not (macosx or macOS)" }
+                    table.insert(incs, ext .. "/internal/libs/lunasvg/include")
+                    table.insert(incs, ext .. "/internal/libs/lunasvg/plutovg/include")
+                filter {}
             end
         end
     end
@@ -178,7 +180,9 @@ workspace "dll"
     architecture "x86_64"
 
     if _ACTION == "gmake" or _ACTION == "gmake2" then
-        if _OPTIONS["target-os"] == "linux" then
+        if _OPTIONS["target-os"] == "windows" then
+            system "windows"
+        elseif _OPTIONS["target-os"] == "linux" then
             system "linux"
         elseif _OPTIONS["target-os"] == "macosx" then
             system "macosx"
@@ -192,10 +196,14 @@ project(projectName)
     targetdir(gmProjectExtDir)
     defines {
         "GDKEXTENSION_EXPORTS",
-        "__YYDEFINE_EXTENSION_FUNCTIONS__",
-        "PLUTOVG_BUILD_STATIC",
-        "LUNASVG_BUILD_STATIC"
+        "__YYDEFINE_EXTENSION_FUNCTIONS__"
     }
+    filter { "system:not (macosx or macOS)" }
+        defines {
+            "PLUTOVG_BUILD_STATIC",
+            "LUNASVG_BUILD_STATIC"
+        }
+    filter {}
 
     includedirs {
         dllDir,
@@ -223,6 +231,12 @@ project(projectName)
         table.unpack(extFiles),
     }
 
+    filter { "system:not (macosx or macOS)" }
+        removefiles {
+            "**/svg2png.c",
+            "**/svg2png.cpp",
+        }
+    filter {}
     removefiles {
         "**/svg2png.c",
         "**/svg2png.cpp",
@@ -250,23 +264,40 @@ project(projectName)
         ["ImGui/Internal"] = {
             dllDir .. "imgui/internal/im*.h",
             dllDir .. "imgui/internal/im*.cpp",
-        },
-        ["ImGui/Wrappers"] = {
-            dllDir .. "imgui/wrappers/**.h",
-            dllDir .. "imgui/wrappers/**.cpp",
-            dllDir .. "imgui/wrappers/**.inl",
-        },
-        ["ImExt/Other/LunaSVG"] = {
-            dllDir .. "imext/file_dialog/internal/libs/lunasvg/include/**.h",
-            dllDir .. "imext/file_dialog/internal/libs/lunasvg/source/**.h",
-            dllDir .. "imext/file_dialog/internal/libs/lunasvg/source/**.cpp",
-        },
-        ["ImExt/Other/PlutoVG"] = {
-            dllDir .. "imext/file_dialog/internal/libs/lunasvg/plutovg/include/**.h",
-            dllDir .. "imext/file_dialog/internal/libs/lunasvg/plutovg/source/**.h",
-            dllDir .. "imext/file_dialog/internal/libs/lunasvg/plutovg/source/**.c",
         }
     }
+
+    filter { "system:not (macosx or macOS)" }
+        _vpaths = {
+            ["Config"] = {
+                dllDir .. "config.h",
+                dllDir .. "internal/gm.h",
+            },
+            ["ImGui"] = {
+                dllDir .. "imgui/*.h",
+                dllDir .. "imgui/*.cpp",
+            },
+            ["ImGui/Internal"] = {
+                dllDir .. "imgui/internal/im*.h",
+                dllDir .. "imgui/internal/im*.cpp",
+            },
+            ["ImGui/Wrappers"] = {
+                dllDir .. "imgui/wrappers/**.h",
+                dllDir .. "imgui/wrappers/**.cpp",
+                dllDir .. "imgui/wrappers/**.inl",
+            },
+            ["ImExt/Other/LunaSVG"] = {
+                dllDir .. "imext/file_dialog/internal/libs/lunasvg/include/**.h",
+                dllDir .. "imext/file_dialog/internal/libs/lunasvg/source/**.h",
+                dllDir .. "imext/file_dialog/internal/libs/lunasvg/source/**.cpp",
+            },
+            ["ImExt/Other/PlutoVG"] = {
+                dllDir .. "imext/file_dialog/internal/libs/lunasvg/plutovg/include/**.h",
+                dllDir .. "imext/file_dialog/internal/libs/lunasvg/plutovg/source/**.h",
+                dllDir .. "imext/file_dialog/internal/libs/lunasvg/plutovg/source/**.c",
+            }
+        }
+    filter {}
 
     processImext(dllDir .. "imext")
     applySortedVpaths(_vpaths)
@@ -285,6 +316,19 @@ project(projectName)
         defines { "OS_Windows" }
         toolset "msc"
 
+    -- Windows (gmake / gmake2)
+    filter { "action:gmake*", "system:windows" }
+        defines { "OS_Windows" }
+        toolset "gcc"
+        pic "On"
+        targetextension ".dll"
+        removefiles {
+            dllDir .. "imext/file_dialog/internal/libs/lunasvg/**"
+        }
+        buildoptions { "-Wno-error", "-Wno-trigraphs" }
+        links { "ole32", "gdi32", "shell32", "advapi32", "dwmapi", "uuid", "d3dcompiler" }
+        linkoptions { "-static" }
+
     -- Linux (gmake / gmake2)
     filter { "action:gmake*", "system:linux" }
         defines { "OS_Linux" }
@@ -295,7 +339,7 @@ project(projectName)
             dllDir .. "imgui/internal/backends/imgui_impl_win32.*",
             dllDir .. "imgui/internal/backends/imgui_impl_dx11.*"
         }
-        buildoptions { "-Werror", "-Wno-trigraphs", "`pkg-config --cflags gtk+-3.0 gio-2.0`" }
+        buildoptions { "-Wno-error", "-Wno-trigraphs", "`pkg-config --cflags gtk+-3.0 gio-2.0`" }
         linkoptions { "`pkg-config --libs gtk+-3.0 gio-2.0`" }
 
     -- macOS (gmake / gmake2)
@@ -304,4 +348,10 @@ project(projectName)
         toolset "clang"
         pic "On"
         targetextension ".dylib"
+        removefiles {
+            dllDir .. "imgui/internal/backends/imgui_impl_win32.*",
+            dllDir .. "imgui/internal/backends/imgui_impl_dx11.*",
+            dllDir .. "imext/file_dialog/internal/libs/lunasvg/**"
+        }
+        buildoptions { "-ObjC++", "-Wno-error", "-Wno-trigraphs" }
         links { "Cocoa.framework", "Metal.framework", "OpenGL.framework", "IOKit.framework" }

@@ -642,6 +642,7 @@
         {"$GMExtensionFunction":"","%Name":"__imgui_want_save_ini_settings","argCount":0,"args":[],"documentation":"","externalName":"__imgui_want_save_ini_settings","help":"","hidden":true,"kind":1,"name":"__imgui_want_save_ini_settings","resourceType":"GMExtensionFunction","resourceVersion":"2.0","returnType":1,},
         {"$GMExtensionFunction":"","%Name":"__imgui_want_text_input","argCount":0,"args":[],"documentation":"","externalName":"__imgui_want_text_input","help":"","hidden":true,"kind":1,"name":"__imgui_want_text_input","resourceType":"GMExtensionFunction","resourceVersion":"2.0","returnType":1,},
       ],"init":"","kind":1,"name":"","origname":"","ProxyFiles":[
+        {"$GMProxyFile":"","%Name":"libImGM.dylib","name":"libImGM.dylib","resourceType":"GMProxyFile","resourceVersion":"2.0","TargetMask":1,},
         {"$GMProxyFile":"","%Name":"libImGM.so","name":"libImGM.so","resourceType":"GMProxyFile","resourceVersion":"2.0","TargetMask":7,},
       ],"resourceType":"GMExtensionFile","resourceVersion":"2.0","uncompress":false,"usesRunnerInterface":true,},
   ],

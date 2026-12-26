@@ -19,23 +19,24 @@ endif
 # #############################################
 
 ifeq ($(origin CC), default)
-  CC = gcc
+  CC = clang
 endif
 ifeq ($(origin CXX), default)
-  CXX = g++
+  CXX = clang++
 endif
 ifeq ($(origin AR), default)
   AR = ar
 endif
 RESCOMP = windres
 TARGETDIR = ../gm/ImGM/extensions/ImGM
-TARGET = $(TARGETDIR)/libImGM.so
+TARGET = $(TARGETDIR)/libImGM.dylib
 INCLUDES += -I. -Iinternal -Iimgui -Iimgui/internal -Iimext/file_dialog -Iimext/file_dialog/internal -Iimext/file_dialog/internal/libs/lunasvg/include -Iimext/file_dialog/internal/libs/lunasvg/plutovg/include -Iimext/node_editor -Iimext/node_editor/internal -Iimext/text_editor -Iimext/text_editor/internal
 FORCE_INCLUDE += -include config.h
 ALL_CPPFLAGS += $(CPPFLAGS) -MD -MP $(DEFINES) $(INCLUDES)
 ALL_RESFLAGS += $(RESFLAGS) $(DEFINES) $(INCLUDES)
-LIBS +=
+LIBS += -framework Cocoa -framework Metal -framework OpenGL -framework IOKit
 LDDEPS +=
+ALL_LDFLAGS += $(LDFLAGS) -arch x86_64 -dynamiclib -Wl,-install_name,@rpath/libImGM.dylib
 LINKCMD = $(CXX) -o "$@" $(OBJECTS) $(RESOURCES) $(ALL_LDFLAGS) $(LIBS)
 define PREBUILDCMDS
 endef
@@ -46,17 +47,15 @@ endef
 
 ifeq ($(config),debug)
 OBJDIR = ../../../../temp/$(ShortProjectName)/$(Platform)/$(Configuration)/Debug
-DEFINES += -DGDKEXTENSION_EXPORTS -D__YYDEFINE_EXTENSION_FUNCTIONS__ -DPLUTOVG_BUILD_STATIC -DLUNASVG_BUILD_STATIC -DDEBUG -DOS_Linux
-ALL_CFLAGS += $(CFLAGS) $(ALL_CPPFLAGS) -m64 -fPIC -g -Werror -Wno-trigraphs `pkg-config --cflags gtk+-3.0 gio-2.0`
-ALL_CXXFLAGS += $(CXXFLAGS) $(ALL_CPPFLAGS) -m64 -fPIC -g -std=c++17 -Werror -Wno-trigraphs `pkg-config --cflags gtk+-3.0 gio-2.0`
-ALL_LDFLAGS += $(LDFLAGS) -L/usr/lib64 -m64 -shared -Wl,-soname=libImGM.so `pkg-config --libs gtk+-3.0 gio-2.0`
+DEFINES += -DGDKEXTENSION_EXPORTS -D__YYDEFINE_EXTENSION_FUNCTIONS__ -DPLUTOVG_BUILD_STATIC -DLUNASVG_BUILD_STATIC -DDEBUG -DOS_Mac
+ALL_CFLAGS += $(CFLAGS) $(ALL_CPPFLAGS) -arch x86_64 -fPIC -g -ObjC++ -Wno-error -Wno-trigraphs
+ALL_CXXFLAGS += $(CXXFLAGS) $(ALL_CPPFLAGS) -arch x86_64 -fPIC -g -std=c++17 -ObjC++ -Wno-error -Wno-trigraphs
 
 else ifeq ($(config),release)
 OBJDIR = ../../../../temp/$(ShortProjectName)/$(Platform)/$(Configuration)/Release
-DEFINES += -DGDKEXTENSION_EXPORTS -D__YYDEFINE_EXTENSION_FUNCTIONS__ -DPLUTOVG_BUILD_STATIC -DLUNASVG_BUILD_STATIC -DNDEBUG -DOS_Linux
-ALL_CFLAGS += $(CFLAGS) $(ALL_CPPFLAGS) -m64 -O2 -fPIC -Werror -Wno-trigraphs `pkg-config --cflags gtk+-3.0 gio-2.0`
-ALL_CXXFLAGS += $(CXXFLAGS) $(ALL_CPPFLAGS) -m64 -O2 -fPIC -std=c++17 -Werror -Wno-trigraphs `pkg-config --cflags gtk+-3.0 gio-2.0`
-ALL_LDFLAGS += $(LDFLAGS) -L/usr/lib64 -m64 -shared -Wl,-soname=libImGM.so -s `pkg-config --libs gtk+-3.0 gio-2.0`
+DEFINES += -DGDKEXTENSION_EXPORTS -D__YYDEFINE_EXTENSION_FUNCTIONS__ -DPLUTOVG_BUILD_STATIC -DLUNASVG_BUILD_STATIC -DNDEBUG -DOS_Mac
+ALL_CFLAGS += $(CFLAGS) $(ALL_CPPFLAGS) -arch x86_64 -O2 -fPIC -ObjC++ -Wno-error -Wno-trigraphs
+ALL_CXXFLAGS += $(CXXFLAGS) $(ALL_CPPFLAGS) -arch x86_64 -O2 -fPIC -std=c++17 -ObjC++ -Wno-error -Wno-trigraphs
 
 endif
 
@@ -74,7 +73,6 @@ GENERATED += $(OBJDIR)/ImFileDialog.o
 GENERATED += $(OBJDIR)/ImTheme.o
 GENERATED += $(OBJDIR)/crude_json.o
 GENERATED += $(OBJDIR)/filesystem.o
-GENERATED += $(OBJDIR)/graphics.o
 GENERATED += $(OBJDIR)/im_file_dialog_wrappers_gm.o
 GENERATED += $(OBJDIR)/imgm.o
 GENERATED += $(OBJDIR)/imgui.o
@@ -115,34 +113,12 @@ GENERATED += $(OBJDIR)/imgui_tree_gm.o
 GENERATED += $(OBJDIR)/imgui_widgets.o
 GENERATED += $(OBJDIR)/imgui_widgets_gm.o
 GENERATED += $(OBJDIR)/imgui_window_gm.o
-GENERATED += $(OBJDIR)/lunasvg.o
 GENERATED += $(OBJDIR)/node_editor_wrappers_gm.o
-GENERATED += $(OBJDIR)/plutovg-blend.o
-GENERATED += $(OBJDIR)/plutovg-canvas.o
-GENERATED += $(OBJDIR)/plutovg-font.o
-GENERATED += $(OBJDIR)/plutovg-ft-math.o
-GENERATED += $(OBJDIR)/plutovg-ft-raster.o
-GENERATED += $(OBJDIR)/plutovg-ft-stroker.o
-GENERATED += $(OBJDIR)/plutovg-matrix.o
-GENERATED += $(OBJDIR)/plutovg-paint.o
-GENERATED += $(OBJDIR)/plutovg-path.o
-GENERATED += $(OBJDIR)/plutovg-rasterize.o
-GENERATED += $(OBJDIR)/plutovg-surface.o
-GENERATED += $(OBJDIR)/smiley.o
-GENERATED += $(OBJDIR)/svgelement.o
-GENERATED += $(OBJDIR)/svggeometryelement.o
-GENERATED += $(OBJDIR)/svglayoutstate.o
-GENERATED += $(OBJDIR)/svgpaintelement.o
-GENERATED += $(OBJDIR)/svgparser.o
-GENERATED += $(OBJDIR)/svgproperty.o
-GENERATED += $(OBJDIR)/svgrenderstate.o
-GENERATED += $(OBJDIR)/svgtextelement.o
 GENERATED += $(OBJDIR)/text_editor_wrappers_gm.o
 OBJECTS += $(OBJDIR)/ImFileDialog.o
 OBJECTS += $(OBJDIR)/ImTheme.o
 OBJECTS += $(OBJDIR)/crude_json.o
 OBJECTS += $(OBJDIR)/filesystem.o
-OBJECTS += $(OBJDIR)/graphics.o
 OBJECTS += $(OBJDIR)/im_file_dialog_wrappers_gm.o
 OBJECTS += $(OBJDIR)/imgm.o
 OBJECTS += $(OBJDIR)/imgui.o
@@ -183,28 +159,7 @@ OBJECTS += $(OBJDIR)/imgui_tree_gm.o
 OBJECTS += $(OBJDIR)/imgui_widgets.o
 OBJECTS += $(OBJDIR)/imgui_widgets_gm.o
 OBJECTS += $(OBJDIR)/imgui_window_gm.o
-OBJECTS += $(OBJDIR)/lunasvg.o
 OBJECTS += $(OBJDIR)/node_editor_wrappers_gm.o
-OBJECTS += $(OBJDIR)/plutovg-blend.o
-OBJECTS += $(OBJDIR)/plutovg-canvas.o
-OBJECTS += $(OBJDIR)/plutovg-font.o
-OBJECTS += $(OBJDIR)/plutovg-ft-math.o
-OBJECTS += $(OBJDIR)/plutovg-ft-raster.o
-OBJECTS += $(OBJDIR)/plutovg-ft-stroker.o
-OBJECTS += $(OBJDIR)/plutovg-matrix.o
-OBJECTS += $(OBJDIR)/plutovg-paint.o
-OBJECTS += $(OBJDIR)/plutovg-path.o
-OBJECTS += $(OBJDIR)/plutovg-rasterize.o
-OBJECTS += $(OBJDIR)/plutovg-surface.o
-OBJECTS += $(OBJDIR)/smiley.o
-OBJECTS += $(OBJDIR)/svgelement.o
-OBJECTS += $(OBJDIR)/svggeometryelement.o
-OBJECTS += $(OBJDIR)/svglayoutstate.o
-OBJECTS += $(OBJDIR)/svgpaintelement.o
-OBJECTS += $(OBJDIR)/svgparser.o
-OBJECTS += $(OBJDIR)/svgproperty.o
-OBJECTS += $(OBJDIR)/svgrenderstate.o
-OBJECTS += $(OBJDIR)/svgtextelement.o
 OBJECTS += $(OBJDIR)/text_editor_wrappers_gm.o
 
 # Rules
@@ -278,69 +233,6 @@ $(OBJDIR)/ImTheme.o: imext/file_dialog/internal/ImTheme.cpp
 $(OBJDIR)/im_file_dialog_wrappers_gm.o: imext/file_dialog/wrappers/im_file_dialog_wrappers_gm.cpp
 	@echo "$(notdir $<)"
 	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/graphics.o: imext/file_dialog/internal/libs/lunasvg/source/graphics.cpp
-	@echo "$(notdir $<)"
-	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/lunasvg.o: imext/file_dialog/internal/libs/lunasvg/source/lunasvg.cpp
-	@echo "$(notdir $<)"
-	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/svgelement.o: imext/file_dialog/internal/libs/lunasvg/source/svgelement.cpp
-	@echo "$(notdir $<)"
-	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/svggeometryelement.o: imext/file_dialog/internal/libs/lunasvg/source/svggeometryelement.cpp
-	@echo "$(notdir $<)"
-	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/svglayoutstate.o: imext/file_dialog/internal/libs/lunasvg/source/svglayoutstate.cpp
-	@echo "$(notdir $<)"
-	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/svgpaintelement.o: imext/file_dialog/internal/libs/lunasvg/source/svgpaintelement.cpp
-	@echo "$(notdir $<)"
-	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/svgparser.o: imext/file_dialog/internal/libs/lunasvg/source/svgparser.cpp
-	@echo "$(notdir $<)"
-	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/svgproperty.o: imext/file_dialog/internal/libs/lunasvg/source/svgproperty.cpp
-	@echo "$(notdir $<)"
-	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/svgrenderstate.o: imext/file_dialog/internal/libs/lunasvg/source/svgrenderstate.cpp
-	@echo "$(notdir $<)"
-	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/svgtextelement.o: imext/file_dialog/internal/libs/lunasvg/source/svgtextelement.cpp
-	@echo "$(notdir $<)"
-	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/plutovg-blend.o: imext/file_dialog/internal/libs/lunasvg/plutovg/source/plutovg-blend.c
-	@echo "$(notdir $<)"
-	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/plutovg-canvas.o: imext/file_dialog/internal/libs/lunasvg/plutovg/source/plutovg-canvas.c
-	@echo "$(notdir $<)"
-	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/plutovg-font.o: imext/file_dialog/internal/libs/lunasvg/plutovg/source/plutovg-font.c
-	@echo "$(notdir $<)"
-	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/plutovg-ft-math.o: imext/file_dialog/internal/libs/lunasvg/plutovg/source/plutovg-ft-math.c
-	@echo "$(notdir $<)"
-	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/plutovg-ft-raster.o: imext/file_dialog/internal/libs/lunasvg/plutovg/source/plutovg-ft-raster.c
-	@echo "$(notdir $<)"
-	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/plutovg-ft-stroker.o: imext/file_dialog/internal/libs/lunasvg/plutovg/source/plutovg-ft-stroker.c
-	@echo "$(notdir $<)"
-	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/plutovg-matrix.o: imext/file_dialog/internal/libs/lunasvg/plutovg/source/plutovg-matrix.c
-	@echo "$(notdir $<)"
-	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/plutovg-paint.o: imext/file_dialog/internal/libs/lunasvg/plutovg/source/plutovg-paint.c
-	@echo "$(notdir $<)"
-	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/plutovg-path.o: imext/file_dialog/internal/libs/lunasvg/plutovg/source/plutovg-path.c
-	@echo "$(notdir $<)"
-	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/plutovg-rasterize.o: imext/file_dialog/internal/libs/lunasvg/plutovg/source/plutovg-rasterize.c
-	@echo "$(notdir $<)"
-	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/plutovg-surface.o: imext/file_dialog/internal/libs/lunasvg/plutovg/source/plutovg-surface.c
-	@echo "$(notdir $<)"
-	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/imgui.o: imgui/internal/imgui.cpp
 	@echo "$(notdir $<)"
 	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
@@ -467,9 +359,6 @@ $(OBJDIR)/text_editor_wrappers_gm.o: imext/text_editor/wrappers/text_editor_wrap
 $(OBJDIR)/filesystem.o: imext/file_dialog/internal/libs/apifilesystem/filesystem.cpp
 	@echo "$(notdir $<)"
 	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/smiley.o: imext/file_dialog/internal/libs/lunasvg/plutovg/examples/smiley.c
-	@echo "$(notdir $<)"
-	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/imgm.o: imgm.cpp
 	@echo "$(notdir $<)"
 	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
