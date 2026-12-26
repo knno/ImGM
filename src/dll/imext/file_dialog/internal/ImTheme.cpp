@@ -216,7 +216,9 @@ namespace {
     }
     gtkinit = true;
     GtkSettings *settings = gtk_settings_get_default();
-    g_object_set(settings, "gtk-application-prefer-dark-theme", (theme == ImTheme::ThemeMode::Dark) ? TRUE : FALSE, nullptr);
+    if (settings) {
+      g_object_set(settings, "gtk-application-prefer-dark-theme", (theme == ImTheme::ThemeMode::Dark) ? TRUE : FALSE, nullptr);
+    }
   }
 
   RGBValues GetWindowColorForMode(ImTheme::ThemeMode theme) {
