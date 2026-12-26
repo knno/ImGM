@@ -114,42 +114,47 @@ namespace {
     return [matched isEqualToString:NSAppearanceNameDarkAqua];
   }
 
-  RGBValues GetWindowColorForMode(ImTheme::ThemeMode theme) {
-    @autoreleasepool {
-      [NSApplication sharedApplication];
-      __block RGBValues result = { 0.0f, 0.0f, 0.0f };
-      __block CGFloat red = 0.0f, green = 0.0f, blue = 0.0f, alpha = 1.0f;
-      [NSApp.effectiveAppearance performAsCurrentDrawingAppearance:^{
-        NSColor *windowColor = [NSColor windowBackgroundColor];
-        NSColor *rgbColor = [windowColor colorUsingColorSpace:[NSColorSpace sRGBColorSpace]];
-        if (rgbColor) {
-          [rgbColor getRed:&red green:&green blue:&blue alpha:&alpha];
-        }
-      }];
-      result.red = (float)red;
-      result.green = (float)green;
-      result.blue = (float)blue;
-      return result;
+  void SwitchThemeRelativeToMode(ImTheme::ThemeMode theme) {
+    NSWindow *window = [[NSApplication sharedApplication] mainWindow];
+    if (window) {
+      if (theme == ImTheme::ThemeMode::Light) {
+        window.appearance = [NSAppearance appearanceNamed:NSAppearanceNameAqua];
+      } else {
+        window.appearance = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
+      }
     }
   }
 
-  RGBValues GetTextColorForMode(ImTheme::ThemeMode theme) {
-    @autoreleasepool {
-      [NSApplication sharedApplication];
-      __block RGBValues result = { 0.0f, 0.0f, 0.0f };
-      __block CGFloat red = 0.0f, green = 0.0f, blue = 0.0f, alpha = 1.0f;
-      [NSApp.effectiveAppearance performAsCurrentDrawingAppearance:^{
-        NSColor *textColor = [NSColor labelColor];
-        NSColor *rgbColor = [textColor colorUsingColorSpace:[NSColorSpace sRGBColorSpace]];
-        if (rgbColor) {
-          [rgbColor getRed:&red green:&green blue:&blue alpha:&alpha];
-        }
-      }];
-      result.red = (float)red;
-      result.green = (float)green;
-      result.blue = (float)blue;
+  RGBValues GetWindowColorForMode(ImTheme::ThemeMode theme) {
+    RGBValues result = { 0.0f, 0.0f, 0.0f };
+    if (theme == ImTheme::ThemeMode::Light) {
+      result.red = (float)(255.0f / 255.0f);
+      result.green = (float)(255.0f / 255.0f);
+      result.blue = (float)(255.0f / 255.0f);
+      SwitchThemeRelativeToMode(theme);
       return result;
     }
+    result.red = (float)(50.0f / 255.0f);
+    result.green = (float)(50.0f / 255.0f);
+    result.blue = (float)(50.0f / 255.0f);
+    SwitchThemeRelativeToMode(theme);
+    return result;
+  }
+
+  RGBValues GetTextColorForMode(ImTheme::ThemeMode theme) {
+    RGBValues result = { 0.0f, 0.0f, 0.0f };
+    if (theme == ImTheme::ThemeMode::Light) {
+      result.red = (float)(0.0f / 255.0f);
+      result.green = (float)(0.0f / 255.0f);
+      result.blue = (float)(0.0f / 255.0f);
+      SwitchThemeRelativeToMode(theme);
+      return result;
+    }
+    result.red = (float)(255.0f / 255.0f);
+    result.green = (float)(255.0f / 255.0f);
+    result.blue = (float)(255.0f / 255.0f);
+    SwitchThemeRelativeToMode(theme);
+    return result;
   }
 
   RGBValues GetAccentColor() {
