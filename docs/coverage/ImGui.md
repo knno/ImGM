@@ -13,9 +13,9 @@ These are the wrappers of functions generated for ImGui.
 | `ImGui.DestroyContext` | ✅ | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L10) | - |
 | `ImGui.GetCurrentContext` | ✅ | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L17) | - |
 | `ImGui.SetCurrentContext` | ✅ | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L22) | - |
-| `ImGui.NewFrame` | ✅ | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L142) | Supported internally |
-| `ImGui.EndFrame` | ✅ | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L172) | Supported internally |
-| `ImGui.Render` | ✅ | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L184) | Supported internally |
+| `ImGui.NewFrame` | ✅ | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L165) | Supported internally |
+| `ImGui.EndFrame` | ✅ | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L197) | Supported internally |
+| `ImGui.Render` | ✅ | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L209) | Supported internally |
 | `ImGui.GetDrawData` | ✅ | - | Supported internally |
 | `ImGui.ShowDemoWindow` | ✅ | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L57) | - |
 | `ImGui.ShowMetricsWindow` | ✅ | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L73) | - |
@@ -359,8 +359,8 @@ These are the wrappers of functions generated for ImGui.
 | `ImGui.IsMouseDragging` | ✅ | [imgui_input_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_input_gm.cpp#L251) | - |
 | `ImGui.GetMouseDragDelta` | ✅ | - | Supported with suffix (X, Y) |
 | `ImGui.ResetMouseDragDelta` | ✅ | [imgui_input_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_input_gm.cpp#L319) | - |
-| `ImGui.GetMouseCursor` | ✅ | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L266) | Supported internally |
-| `ImGui.SetMouseCursor` | ✅ | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L274) | Supported internally |
+| `ImGui.GetMouseCursor` | ✅ | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L293) | Supported internally |
+| `ImGui.SetMouseCursor` | ✅ | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L301) | Supported internally |
 | `ImGui.SetNextFrameWantCaptureMouse` | ✅ | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L616) | - |
 | `ImGui.GetClipboardText` | ✅ | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L468) | - |
 | `ImGui.SetClipboardText` | ✅ | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L461) | - |
@@ -421,7 +421,7 @@ These are non-standard functions made specifically for ImGui.
 | `ImGui.DockBuilderSplitNode` | [imgui_docking_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_docking_gm.cpp#L188) | - |
 | `ImGui.DragFloatN` | [imgui_drag_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_drag_gm.cpp#L94) | - |
 | `ImGui.DragIntN` | [imgui_drag_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_drag_gm.cpp#L237) | - |
-| `ImGui.Draw` | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L197) | - |
+| `ImGui.Draw` | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L222) | - |
 | `ImGui.DrawListAddBezierCubic` | [imgui_drawlist_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_drawlist_gm.cpp#L309) | - |
 | `ImGui.DrawListAddBezierQuadratic` | [imgui_drawlist_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_drawlist_gm.cpp#L329) | - |
 | `ImGui.DrawListAddCircle` | [imgui_drawlist_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_drawlist_gm.cpp#L172) | - |
@@ -493,22 +493,22 @@ These are non-standard functions made specifically for ImGui.
 | `ImGui.GetWindowPosY` | [imgui_window_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_window_gm.cpp#L87) | - |
 | `ImGui.IniFilename` | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L430) | - |
 | `ImGui.Initialize` | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L6) | - |
-| `ImGui.Input` | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L241) | - |
+| `ImGui.Input` | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L268) | - |
 | `ImGui.InputFloatN` | [imgui_input_widgets_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_input_widgets_gm.cpp#L130) | - |
 | `ImGui.InputIntN` | [imgui_input_widgets_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_input_widgets_gm.cpp#L218) | - |
-| `ImGui.Key` | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L234) | - |
+| `ImGui.Key` | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L261) | - |
 | `ImGui.MemoryEditorDrawContents` | [imgui_ext_memeditor_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_ext_memeditor_gm.cpp#L18) | - |
 | `ImGui.MemoryEditorShowWindow` | [imgui_ext_memeditor_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_ext_memeditor_gm.cpp#L5) | - |
-| `ImGui.Mouse` | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L252) | - |
-| `ImGui.MouseWheel` | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L259) | - |
+| `ImGui.Mouse` | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L279) | - |
+| `ImGui.MouseWheel` | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L286) | - |
 | `ImGui.SelectionStorageApplyRequests` | [imgui_selectable_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_selectable_gm.cpp#L58) | - |
 | `ImGui.SetStyleColor` | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L100) | - |
 | `ImGui.SetStyleVar` | [imgui_style_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_style_gm.cpp#L113) | - |
-| `ImGui.Shutdown` | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L102) | - |
+| `ImGui.Shutdown` | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L121) | - |
 | `ImGui.SliderFloatN` | [imgui_slider_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_slider_gm.cpp#L86) | - |
 | `ImGui.SliderIntN` | [imgui_slider_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_slider_gm.cpp#L196) | - |
 | `ImGui.Surface` | [imgui_widgets_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_widgets_gm.cpp#L88) | - |
-| `ImGui.UpdateStateFromStruct` | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L132) | - |
+| `ImGui.UpdateStateFromStruct` | [imgui_main_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_main_gm.cpp#L155) | - |
 | `ImGui.WantKeyboardCapture` | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L629) | - |
 | `ImGui.WantMouseCapture` | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L644) | - |
 | `ImGui.WantMouseCaptureUnlessPopupClose` | [imgui_api_gm.cpp](https://github.com/knno/ImGM/blob/main/src/dll/imgui/wrappers/imgui_api_gm.cpp#L674) | - |

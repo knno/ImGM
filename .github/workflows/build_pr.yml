@@ -1,8 +1,8 @@
 name: Build (Pull Request Check)
 
 on:
-    pull_request:
-        types: [opened, synchronize, reopened]
+    issue_comment:
+        types: [created]
     workflow_dispatch:
         inputs:
             runtime:
@@ -10,13 +10,52 @@ on:
                 default: "2026.0.0.23"
                 required: false
                 type: string
+            ref:
+                description: "Git ref or SHA to checkout"
+                default: ""
+                required: false
+                type: string
 
 permissions:
     contents: write
+    pull-requests: read
 
 jobs:
+    prepare:
+        if: github.event_name == 'workflow_dispatch' || (github.event.issue.pull_request && github.event.comment.user.login == 'knno' && startsWith(github.event.comment.body, '/build'))
+        runs-on: ubuntu-latest
+        outputs:
+            head-sha: ${{ steps.pr.outputs.head-sha }}
+            runtime: ${{ steps.pr.outputs.runtime }}
+        steps:
+            - name: Resolve PR commit and runtime
+              id: pr
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  EVENT_NAME: ${{ github.event_name }}
+                  COMMENT_BODY: ${{ github.event.comment.body }}
+                  INPUT_RUNTIME: ${{ inputs.runtime }}
+                  INPUT_REF: ${{ inputs.ref }}
+              run: |
+                  if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+                    echo "head-sha=$INPUT_REF" >> "$GITHUB_OUTPUT"
+                    echo "runtime=${INPUT_RUNTIME:-2026.0.0.23}" >> "$GITHUB_OUTPUT"
+                    exit 0
+                  fi
+
+                  HEAD_SHA=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.issue.number }}" --jq '.head.sha')
+                  echo "head-sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"
+
+                  RUNTIME=$(echo "$COMMENT_BODY" | awk '{print $2}')
+                  if [ -z "$RUNTIME" ]; then
+                    RUNTIME="2026.0.0.23"
+                  fi
+                  echo "runtime=$RUNTIME" >> "$GITHUB_OUTPUT"
+
     optional-build-check:
+        needs: prepare
         uses: ./.github/workflows/build.yml
         with:
-            runtime: ${{ inputs.runtime || '2026.0.0.23' }}
+            runtime: ${{ needs.prepare.outputs.runtime }}
+            ref: ${{ needs.prepare.outputs.head-sha }}
         secrets: inherit
