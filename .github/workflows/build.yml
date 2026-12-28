@@ -13,6 +13,12 @@ on:
                 description: "Git ref or SHA to checkout"
                 default: ""
                 required: false
+                type: string
+            fork_repo:
+                description: "Fork owner/repo (if fork)"
+                default: ""
+                required: false
+                type: string
     workflow_call:
         inputs:
             runtime:
@@ -22,6 +28,11 @@ on:
                 type: string
             ref:
                 description: "Git ref or SHA to checkout"
+                default: ""
+                required: false
+                type: string
+            fork_repo:
+                description: "Fork owner/repo (if fork)"
                 default: ""
                 required: false
                 type: string
@@ -54,6 +65,7 @@ jobs:
             - name: Checkout
               uses: actions/checkout@v4
               with:
+                  repository: ${{ inputs.fork_repo || github.repository }}
                   ref: ${{ inputs.ref || github.sha }}
                   submodules: recursive
 
@@ -224,6 +236,7 @@ jobs:
             - name: Checkout
               uses: actions/checkout@v4
               with:
+                  repository: ${{ inputs.fork_repo || github.repository }}
                   ref: ${{ inputs.ref || github.sha }}
                   submodules: recursive
 

@@ -11,7 +11,12 @@ on:
                 required: false
                 type: string
             ref:
-                description: "Git ref or SHA to checkout"
+                description: "Commit full SHA (if fork) or branch (if same-repo) to checkout"
+                default: ""
+                required: false
+                type: string
+            fork_repo:
+                description: "Fork owner/repo"
                 default: ""
                 required: false
                 type: string
@@ -27,8 +32,9 @@ jobs:
         outputs:
             head-sha: ${{ steps.pr.outputs.head-sha }}
             runtime: ${{ steps.pr.outputs.runtime }}
+            fork-repo: ${{ steps.pr.outputs.fork-repo }}
         steps:
-            - name: Resolve PR commit and runtime
+            - name: Resolve PR commit, fork repo, and runtime
               id: pr
               env:
                   GH_TOKEN: ${{ github.token }}
@@ -36,15 +42,25 @@ jobs:
                   COMMENT_BODY: ${{ github.event.comment.body }}
                   INPUT_RUNTIME: ${{ inputs.runtime }}
                   INPUT_REF: ${{ inputs.ref }}
+                  INPUT_FORK_REPO: ${{ inputs.fork_repo }}
               run: |
                   if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
                     echo "head-sha=$INPUT_REF" >> "$GITHUB_OUTPUT"
                     echo "runtime=${INPUT_RUNTIME:-2026.0.0.23}" >> "$GITHUB_OUTPUT"
+                    echo "fork-repo=$INPUT_FORK_REPO" >> "$GITHUB_OUTPUT"
                     exit 0
                   fi
 
-                  HEAD_SHA=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.issue.number }}" --jq '.head.sha')
+                  PR_JSON=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.issue.number }}")
+                  HEAD_SHA=$(echo "$PR_JSON" | jq -r '.head.sha')
+                  IS_FORK=$(echo "$PR_JSON" | jq -r '.head.repo.fork')
+                  FORK_REPO=""
+                  if [ "$IS_FORK" = "true" ]; then
+                    FORK_REPO=$(echo "$PR_JSON" | jq -r '.head.repo.full_name')
+                  fi
+
                   echo "head-sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"
+                  echo "fork-repo=$FORK_REPO" >> "$GITHUB_OUTPUT"
 
                   RUNTIME=$(echo "$COMMENT_BODY" | awk '{print $2}')
                   if [ -z "$RUNTIME" ]; then
@@ -58,4 +74,5 @@ jobs:
         with:
             runtime: ${{ needs.prepare.outputs.runtime }}
             ref: ${{ needs.prepare.outputs.head-sha }}
+            fork_repo: ${{ needs.prepare.outputs.fork-repo }}
         secrets: inherit
