@@ -25,6 +25,10 @@ permissions:
     contents: write
     pull-requests: read
 
+concurrency:
+    group: pr-build-${{ github.event.issue.number || inputs.ref || github.ref }}
+    cancel-in-progress: true
+
 jobs:
     prepare:
         if: github.event_name == 'workflow_dispatch' || (github.event.issue.pull_request && github.event.comment.user.login == 'knno' && startsWith(github.event.comment.body, '/build'))

@@ -57,9 +57,6 @@ jobs:
         runs-on: ${{ matrix.os }}
         name: Build ImGM (${{ matrix.os }})
         environment: GameMaker
-        outputs:
-            igor-user-dir: ${{ steps.igor-0.outputs.user-dir }}
-            igor-runtime-dir: ${{ steps.igor-0.outputs.runtime-dir }}
         steps:
             #region Init
             - name: Checkout
@@ -127,7 +124,6 @@ jobs:
               with:
                   target-yyp: ${{ env.YYP_PATH }}
                   access-key: ${{ secrets.ACCESS_KEY }}
-                  local-settings-override-file: ${{ github.workspace }}/local_settings.json
                   runtime-version: ${{ inputs.runtime }}
                   cache: true
 
@@ -224,13 +220,10 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                os: [windows-latest, macos-latest]
+                os: [windows-latest, ubuntu-latest, macos-latest]
         runs-on: ${{ matrix.os }}
         name: Test ImGM (${{ matrix.os }}) - GM Runtime ${{ inputs.runtime }}
         environment: GameMaker
-        env:
-            IGOR_USER_DIR: ${{ needs.build-imgm.outputs.igor-user-dir }}
-            GM_RUNTIME: ${{ needs.build-imgm.outputs.igor-runtime-dir }}
         steps:
             #region Init
             - name: Checkout
@@ -239,6 +232,12 @@ jobs:
                   repository: ${{ inputs.fork_repo || github.repository }}
                   ref: ${{ inputs.ref || github.sha }}
                   submodules: recursive
+
+            - name: Install Linux Dependencies
+              if: runner.os == 'Linux'
+              shell: bash
+              run: |
+                  sudo apt-get update && sudo apt-get install -y libxml2-dev libxslt1-dev libglib2.0-dev libgtk-3-dev pkg-config
 
             - name: Download Debug Binaries
               uses: actions/download-artifact@v4
@@ -292,9 +291,14 @@ jobs:
               with:
                   target-yyp: ${{ env.YYP_PATH }}
                   access-key: ${{ secrets.ACCESS_KEY }}
-                  local-settings-override-file: ${{ github.workspace }}/local_settings.json
                   runtime-version: ${{ inputs.runtime }}
                   cache: true
+
+            - name: Store Directory into Environment
+              shell: bash
+              run: |
+                  echo "IGOR_USER_DIR=${{ steps.igor.outputs.user-dir }}" >> "$GITHUB_ENV"
+                  echo "GM_RUNTIME=${{ steps.igor.outputs.runtime-dir }}" >> "$GITHUB_ENV"
 
             - name: Igor Build (Windows)
               if: runner.os == 'Windows'
@@ -303,18 +307,24 @@ jobs:
               timeout-minutes: 20
               with:
                   yyp-path: ${{ env.YYP_PATH }}
-                  user-dir: ${{ env.IGOR_USER_DIR }}
+                  user-dir: ${{ steps.igor.outputs.user-dir }}
                   config: Test
 
             - name: Igor Build (macOS)
-              if: runner.os == 'macos'
+              if: runner.os == 'macOS'
               id: igor-build-mac
               uses: bscotch/igor-build@main
               timeout-minutes: 20
               with:
                   yyp-path: ${{ env.YYP_PATH }}
-                  user-dir: ${{ env.IGOR_USER_DIR }}
+                  user-dir: ${{ steps.igor.outputs.user-dir }}
                   config: Test
+            - name: Verify Restored Linux Binaries (Ubuntu)
+              if: runner.os == 'Linux'
+              shell: bash
+              run: |
+                  ls -la "${{ env.DLL_PATH }}"
+                  test -f "${{ env.DLL_PATH }}/ImGM.so" || test -f "${{ env.DLL_PATH }}/libImGM.so"
             #endregion
 
             #region Perform tests
