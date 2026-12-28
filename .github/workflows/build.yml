@@ -200,18 +200,68 @@ jobs:
               shell: bash
               run: make -C src/dll config=release -j4
 
+            - name: Stage Binaries (Windows)
+              if: runner.os == 'Windows'
+              shell: pwsh
+              run: |
+                  $base = "${{ env.DLL_PATH }}"
+                  $debugStage = Join-Path "${{ github.workspace }}" "artifacts/debug"
+                  $releaseStage = Join-Path "${{ github.workspace }}" "artifacts/release"
+                  New-Item -ItemType Directory -Force -Path $debugStage, $releaseStage | Out-Null
+
+                  foreach ($file in @("ImGM.dll", "ImGM.exp", "ImGM.lib", "ImGM.pdb")) {
+                    $src = Join-Path $base $file
+                    if (Test-Path $src) {
+                      Copy-Item $src -Destination (Join-Path $releaseStage $file) -Force
+                    }
+                    $name = [System.IO.Path]::GetFileNameWithoutExtension($file)
+                    $ext = [System.IO.Path]::GetExtension($file)
+                    $dbgSrc = Join-Path $base "$name.debug$ext"
+                    if (Test-Path $dbgSrc) {
+                      Copy-Item $dbgSrc -Destination (Join-Path $debugStage "$name.debug$ext") -Force
+                    }
+                  }
+
+            - name: Stage Binaries (Unix)
+              if: runner.os != 'Windows'
+              shell: bash
+              run: |
+                  base="${{ env.DLL_PATH }}"
+                  debug_stage="${{ github.workspace }}/artifacts/debug"
+                  release_stage="${{ github.workspace }}/artifacts/release"
+                  mkdir -p "$debug_stage" "$release_stage"
+
+                  if [ "${{ runner.os }}" = "Linux" ]; then
+                    patterns="ImGM.so libImGM.so"
+                  else
+                    patterns="ImGM.dylib libImGM.dylib"
+                  fi
+
+                  for file in $patterns; do
+                    if [ -f "$base/$file" ]; then
+                      cp "$base/$file" "$release_stage/$file"
+                    fi
+                    name="${file%.*}"
+                    ext="${file##*.}"
+                    if [ -f "$base/$name.debug.$ext" ]; then
+                      cp "$base/$name.debug.$ext" "$debug_stage/$name.debug.$ext"
+                    fi
+                  done
+
             - name: Upload Debug Binaries
               uses: actions/upload-artifact@v4
               with:
                   name: ImGM-Debug-${{ matrix.os }}
-                  path: ${{ env.DLL_PATH }}/*.debug.*
+                  path: ${{ github.workspace }}/artifacts/debug/*
+                  if-no-files-found: warn
                   retention-days: 1
 
             - name: Upload Release Binaries
               uses: actions/upload-artifact@v4
               with:
                   name: ImGM-Release-${{ matrix.os }}
-                  path: ${{ env.DLL_PATH }}/ImGM.*
+                  path: ${{ github.workspace }}/artifacts/release/*
+                  if-no-files-found: warn
                   retention-days: 1
             #endregion
 
