@@ -69,6 +69,15 @@ jobs:
                   ref: ${{ inputs.ref || github.sha }}
                   submodules: recursive
 
+            - name: Normalize Windows Paths
+              if: runner.os == 'Windows'
+              shell: pwsh
+              run: |
+                  $yyp = [System.IO.Path]::GetFullPath("${{ env.YYP_PATH }}")
+                  $dll = [System.IO.Path]::GetFullPath("${{ env.DLL_PATH }}")
+                  "YYP_PATH=$yyp" | Out-File -FilePath $env:GITHUB_ENV -Append
+                  "DLL_PATH=$dll" | Out-File -FilePath $env:GITHUB_ENV -Append
+
             - name: Setup Node.js
               uses: actions/setup-node@v4
               with:
@@ -297,6 +306,20 @@ jobs:
                   ref: ${{ inputs.ref || github.sha }}
                   submodules: recursive
 
+            - name: Normalize Windows Paths
+              if: runner.os == 'Windows'
+              shell: pwsh
+              run: |
+                  $yyp = [System.IO.Path]::GetFullPath("${{ env.YYP_PATH }}")
+                  $dll = [System.IO.Path]::GetFullPath("${{ env.DLL_PATH }}")
+                  "YYP_PATH=$yyp" | Out-File -FilePath $env:GITHUB_ENV -Append
+                  "DLL_PATH=$dll" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: ${{ env.NODE_VERSION }}
+
             - name: Install Linux Dependencies
               if: runner.os == 'Linux'
               shell: bash
@@ -371,6 +394,75 @@ jobs:
               run: |
                   "IGOR_USER_DIR=${{ steps.igor.outputs.user-dir }}" | Out-File -FilePath $env:GITHUB_ENV -Append
                   "GM_RUNTIME=${{ steps.igor.outputs.runtime-dir }}" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+            - name: Restore Prefabs (Windows)
+              if: runner.os == 'Windows'
+              continue-on-error: true
+              shell: pwsh
+              run: |
+                  $toolsDir = Join-Path $env:RUNNER_TEMP "gmtools"
+                  New-Item -ItemType Directory -Force -Path $toolsDir | Out-Null
+                  Push-Location $toolsDir
+                  try {
+                    npm install --no-save --registry=https://gmpm.gamemaker.io `
+                      @gm-tools/project-tool-win-x64 `
+                      @gm-tools/package-tool-win-x64 `
+                      @gm-tools/gmpm-win-x64
+
+                    $yyp = [System.IO.Path]::GetFullPath("${{ env.YYP_PATH }}")
+                    $projTool = Join-Path $toolsDir "node_modules/@gm-tools/project-tool-win-x64/ProjectTool.exe"
+                    if (-not (Test-Path $projTool)) {
+                      $projTool = Join-Path $toolsDir "node_modules/@gm-tools/project-tool-win-x64/ProjectTool"
+                    }
+                    $pkgTool = Join-Path $toolsDir "node_modules/@gm-tools/package-tool-win-x64/PackageTool.exe"
+                    if (-not (Test-Path $pkgTool)) {
+                      $pkgTool = Join-Path $toolsDir "node_modules/@gm-tools/package-tool-win-x64/PackageTool"
+                    }
+                    $gmpmDll = Join-Path $toolsDir "node_modules/@gm-tools/gmpm-win-x64/gmpm.dll"
+
+                    & $projTool PREFABS RESTORE "SOURCE=$yyp" "PACKAGETOOL=$pkgTool" "GMPM_DLL=$gmpmDll"
+                  } finally {
+                    Pop-Location
+                  }
+
+            - name: Restore Prefabs (Unix)
+              if: runner.os != 'Windows'
+              continue-on-error: true
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  ARCH=$(uname -m)
+                  if [ "${{ runner.os }}" = "Linux" ]; then
+                    if [ "$ARCH" = "aarch64" ] || [ "$ARCH" = "arm64" ]; then
+                      PLAT="linux-arm64"
+                    else
+                      PLAT="linux-x64"
+                    fi
+                    GMPM_PKG="gmpm-$PLAT"
+                    GMPM_DLL_REL="node_modules/@gm-tools/$GMPM_PKG/gmpm.dll"
+                  else
+                    if [ "$ARCH" = "arm64" ]; then
+                      PLAT="osx-arm64"
+                      GMPM_PKG="gmpm-mac-arm64"
+                    else
+                      PLAT="osx-x64"
+                      GMPM_PKG="gmpm-mac-x64"
+                    fi
+                    GMPM_DLL_REL="node_modules/@gm-tools/$GMPM_PKG/bundle/contents/MacOs/gmpm.dll"
+                  fi
+
+                  TOOLS_DIR="$RUNNER_TEMP/gmtools"
+                  mkdir -p "$TOOLS_DIR"
+                  cd "$TOOLS_DIR"
+                  npm install --no-save --registry=https://gmpm.gamemaker.io \
+                    "@gm-tools/project-tool-$PLAT" \
+                    "@gm-tools/package-tool-$PLAT" \
+                    "@gm-tools/$GMPM_PKG"
+
+                  "$TOOLS_DIR/node_modules/@gm-tools/project-tool-$PLAT/ProjectTool" PREFABS RESTORE \
+                    "SOURCE=${{ env.YYP_PATH }}" \
+                    "PACKAGETOOL=$TOOLS_DIR/node_modules/@gm-tools/package-tool-$PLAT/PackageTool" \
+                    "GMPM_DLL=$TOOLS_DIR/$GMPM_DLL_REL"
 
             - name: Igor Build (Windows)
               if: runner.os == 'Windows'
