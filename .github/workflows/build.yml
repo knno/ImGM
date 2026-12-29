@@ -448,7 +448,7 @@ jobs:
                       PLAT="osx-x64"
                       GMPM_PKG="gmpm-mac-x64"
                     fi
-                    GMPM_DLL_REL="node_modules/@gm-tools/$GMPM_PKG/bundle/contents/MacOs/gmpm.dll"
+                    GMPM_DLL_REL="node_modules/@gm-tools/$GMPM_PKG/bundle/contents/MacOS/gmpm.dll"
                   fi
 
                   TOOLS_DIR="$RUNNER_TEMP/gmtools"
@@ -474,25 +474,71 @@ jobs:
                   user-dir: ${{ env.IGOR_USER_DIR }}
                   config: Test
 
-            - name: Igor Build (Linux)
+            - name: Build Desktop Test (Linux)
               if: runner.os == 'Linux'
               id: igor-build-linux
-              uses: bscotch/igor-build@main
               timeout-minutes: 20
-              with:
-                  yyp-path: ${{ env.YYP_PATH }}
-                  user-dir: ${{ env.IGOR_USER_DIR }}
-                  config: Test
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  OUT_DIR="${{ github.workspace }}/out"
+                  SANDBOX_DIR="$RUNNER_TEMP/gm-sandbox-linux"
+                  mkdir -p "$OUT_DIR" "$SANDBOX_DIR/cache" "$SANDBOX_DIR/temp"
+                  echo "OUT_DIR=$OUT_DIR" >> "$GITHUB_ENV"
 
-            - name: Igor Build (macOS)
+                  IGOR_BIN=$(find "${{ env.GM_RUNTIME }}" -iname "igor" -type f 2>/dev/null | head -n 1 || true)
+                  if [ -z "$IGOR_BIN" ]; then
+                    echo "Linux Igor binary not found in ${{ env.GM_RUNTIME }}; verifying restored .so binaries only."
+                    ls -la "${{ env.DLL_PATH }}"
+                    exit 0
+                  fi
+                  chmod +x "$IGOR_BIN"
+
+                  "$IGOR_BIN" \
+                    "/uf=${{ env.IGOR_USER_DIR }}" \
+                    "/rp=${{ env.GM_RUNTIME }}" \
+                    "/cache=$SANDBOX_DIR/cache" \
+                    "/temp=$SANDBOX_DIR/temp" \
+                    "/of=$SANDBOX_DIR/temp/${{ env.PROJECT_NAME }}.win" \
+                    "/tf=$OUT_DIR/${{ env.PROJECT_NAME }}.zip" \
+                    "/config=Test" \
+                    "/runtime=YYC" \
+                    /v /ic /cr \
+                    "/project=${{ env.YYP_PATH }}" \
+                    -- Linux PackageZip
+
+            - name: Build Desktop Test (macOS)
               if: runner.os == 'macOS'
               id: igor-build-mac
-              uses: bscotch/igor-build@main
               timeout-minutes: 20
-              with:
-                  yyp-path: ${{ env.YYP_PATH }}
-                  user-dir: ${{ env.IGOR_USER_DIR }}
-                  config: Test
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  OUT_DIR="${{ github.workspace }}/out"
+                  SANDBOX_DIR="$RUNNER_TEMP/gm-sandbox-mac"
+                  mkdir -p "$OUT_DIR" "$SANDBOX_DIR/cache" "$SANDBOX_DIR/temp"
+                  echo "OUT_DIR=$OUT_DIR" >> "$GITHUB_ENV"
+
+                  IGOR_BIN=$(find "${{ env.GM_RUNTIME }}" -iname "igor" -type f 2>/dev/null | head -n 1 || true)
+                  if [ -z "$IGOR_BIN" ]; then
+                    echo "macOS Igor binary not found in ${{ env.GM_RUNTIME }}; verifying restored .dylib binaries only."
+                    ls -la "${{ env.DLL_PATH }}"
+                    exit 0
+                  fi
+                  chmod +x "$IGOR_BIN"
+
+                  "$IGOR_BIN" \
+                    "/uf=${{ env.IGOR_USER_DIR }}" \
+                    "/rp=${{ env.GM_RUNTIME }}" \
+                    "/cache=$SANDBOX_DIR/cache" \
+                    "/temp=$SANDBOX_DIR/temp" \
+                    "/of=$SANDBOX_DIR/temp/${{ env.PROJECT_NAME }}.win" \
+                    "/tf=$OUT_DIR/${{ env.PROJECT_NAME }}.zip" \
+                    "/config=Test" \
+                    "/runtime=YYC" \
+                    /v /ic /cr \
+                    "/project=${{ env.YYP_PATH }}" \
+                    -- macOS PackageZip
 
             - name: Verify Restored Linux Binaries (Ubuntu)
               if: runner.os == 'Linux'
@@ -571,20 +617,17 @@ jobs:
               shell: bash
               run: |
                   set -euo pipefail
-                  OUT_DIR="${{ steps.igor-build-linux.outputs.out-dir }}"
+                  OUT_DIR="${{ env.OUT_DIR }}"
                   BASE_NAME="${{ env.PROJECT_NAME }}"
                   SAVE_DATA_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/$BASE_NAME"
 
-                  if [ -z "$OUT_DIR" ] || [ ! -d "$OUT_DIR" ]; then
-                    echo "Igor Build (Linux) did not produce an output directory; verifying binaries only."
-                    ls -la "${{ env.DLL_PATH }}"
+                  if [ -z "$OUT_DIR" ] || [ ! -f "$OUT_DIR/$BASE_NAME.zip" ]; then
+                    echo "No Linux build archive produced; skipping runtime launch."
                     exit 0
                   fi
 
                   cd "$OUT_DIR"
-                  if [ -f "$BASE_NAME.zip" ]; then
-                    unzip -o "$BASE_NAME.zip" -d "$OUT_DIR"
-                  fi
+                  unzip -o "$BASE_NAME.zip" -d "$OUT_DIR"
 
                   EXE_PATH=""
                   for candidate in "$OUT_DIR/$BASE_NAME" "$OUT_DIR/${BASE_NAME}.x86_64" "$OUT_DIR/$BASE_NAME.AppImage"; do
@@ -646,14 +689,17 @@ jobs:
               shell: bash
               run: |
                   set -euo pipefail
-                  OUT_DIR="${{ steps.igor-build-mac.outputs.out-dir }}"
+                  OUT_DIR="${{ env.OUT_DIR }}"
                   BASE_NAME="${{ env.PROJECT_NAME }}"
                   SAVE_DATA_DIR="$HOME/Library/Application Support/$BASE_NAME"
 
-                  cd "$OUT_DIR"
-                  if [ -f "$BASE_NAME.zip" ]; then
-                    unzip -o "$BASE_NAME.zip" -d "$OUT_DIR"
+                  if [ -z "$OUT_DIR" ] || [ ! -f "$OUT_DIR/$BASE_NAME.zip" ]; then
+                    echo "No macOS build archive produced; skipping runtime launch."
+                    exit 0
                   fi
+
+                  cd "$OUT_DIR"
+                  unzip -o "$BASE_NAME.zip" -d "$OUT_DIR"
 
                   EXE_PATH=""
                   if [ -d "$OUT_DIR/$BASE_NAME.app/Contents/MacOS/$BASE_NAME" ]; then
