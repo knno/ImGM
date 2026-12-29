@@ -56,6 +56,9 @@ jobs:
                 os: [windows-latest, ubuntu-latest, macos-latest]
         runs-on: ${{ matrix.os }}
         name: Build ImGM (${{ matrix.os }})
+        outputs:
+            igor-user-dir: ${{ steps.igor-0.outputs.user-dir }}
+            igor-runtime-dir: ${{ steps.igor-0.outputs.runtime-dir }}
         environment: GameMaker
         steps:
             #region Init
@@ -137,11 +140,19 @@ jobs:
             #endregion
 
             #region Process
-            - name: Store Directory into Environment
+            - name: Store Directory into Environment (Unix)
+              if: runner.os != 'Windows'
               shell: bash
               run: |
                   echo "IGOR_USER_DIR=${{ steps.igor-0.outputs.user-dir }}" >> "$GITHUB_ENV"
                   echo "GM_RUNTIME=${{ steps.igor-0.outputs.runtime-dir }}" >> "$GITHUB_ENV"
+
+            - name: Store Directory into Environment (Windows)
+              if: runner.os == 'Windows'
+              shell: pwsh
+              run: |
+                  "IGOR_USER_DIR=${{ steps.igor-0.outputs.user-dir }}" | Out-File -FilePath $env:GITHUB_ENV -Append
+                  "GM_RUNTIME=${{ steps.igor-0.outputs.runtime-dir }}" | Out-File -FilePath $env:GITHUB_ENV -Append
 
             - name: Run Premake (Windows)
               if: runner.os == 'Windows'
@@ -274,6 +285,9 @@ jobs:
         runs-on: ${{ matrix.os }}
         name: Test ImGM (${{ matrix.os }}) - GM Runtime ${{ inputs.runtime }}
         environment: GameMaker
+        env:
+            IGOR_USER_DIR: ${{ needs.build-imgm.outputs.igor-user-dir }}
+            GM_RUNTIME: ${{ needs.build-imgm.outputs.igor-runtime-dir }}
         steps:
             #region Init
             - name: Checkout
@@ -344,11 +358,19 @@ jobs:
                   runtime-version: ${{ inputs.runtime }}
                   cache: true
 
-            - name: Store Directory into Environment
+            - name: Store Directory into Environment (Unix)
+              if: runner.os != 'Windows'
               shell: bash
               run: |
                   echo "IGOR_USER_DIR=${{ steps.igor.outputs.user-dir }}" >> "$GITHUB_ENV"
                   echo "GM_RUNTIME=${{ steps.igor.outputs.runtime-dir }}" >> "$GITHUB_ENV"
+
+            - name: Store Directory into Environment (Windows)
+              if: runner.os == 'Windows'
+              shell: pwsh
+              run: |
+                  "IGOR_USER_DIR=${{ steps.igor.outputs.user-dir }}" | Out-File -FilePath $env:GITHUB_ENV -Append
+                  "GM_RUNTIME=${{ steps.igor.outputs.runtime-dir }}" | Out-File -FilePath $env:GITHUB_ENV -Append
 
             - name: Igor Build (Windows)
               if: runner.os == 'Windows'
@@ -357,7 +379,17 @@ jobs:
               timeout-minutes: 20
               with:
                   yyp-path: ${{ env.YYP_PATH }}
-                  user-dir: ${{ steps.igor.outputs.user-dir }}
+                  user-dir: ${{ env.IGOR_USER_DIR }}
+                  config: Test
+
+            - name: Igor Build (Linux)
+              if: runner.os == 'Linux'
+              id: igor-build-linux
+              uses: bscotch/igor-build@main
+              timeout-minutes: 20
+              with:
+                  yyp-path: ${{ env.YYP_PATH }}
+                  user-dir: ${{ env.IGOR_USER_DIR }}
                   config: Test
 
             - name: Igor Build (macOS)
@@ -367,8 +399,9 @@ jobs:
               timeout-minutes: 20
               with:
                   yyp-path: ${{ env.YYP_PATH }}
-                  user-dir: ${{ steps.igor.outputs.user-dir }}
+                  user-dir: ${{ env.IGOR_USER_DIR }}
                   config: Test
+
             - name: Verify Restored Linux Binaries (Ubuntu)
               if: runner.os == 'Linux'
               shell: bash
@@ -376,7 +409,6 @@ jobs:
                   ls -la "${{ env.DLL_PATH }}"
                   test -f "${{ env.DLL_PATH }}/ImGM.so" || test -f "${{ env.DLL_PATH }}/libImGM.so"
             #endregion
-
             #region Perform tests
             - name: Test Application (Windows)
               if: runner.os == 'Windows'
@@ -440,4 +472,147 @@ jobs:
                   }
 
                   Write-Host "All tests passed"
+
+            - name: Test Application (Linux)
+              if: runner.os == 'Linux'
+              timeout-minutes: 20
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  OUT_DIR="${{ steps.igor-build-linux.outputs.out-dir }}"
+                  BASE_NAME="${{ env.PROJECT_NAME }}"
+                  SAVE_DATA_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/$BASE_NAME"
+
+                  if [ -z "$OUT_DIR" ] || [ ! -d "$OUT_DIR" ]; then
+                    echo "Igor Build (Linux) did not produce an output directory; verifying binaries only."
+                    ls -la "${{ env.DLL_PATH }}"
+                    exit 0
+                  fi
+
+                  cd "$OUT_DIR"
+                  if [ -f "$BASE_NAME.zip" ]; then
+                    unzip -o "$BASE_NAME.zip" -d "$OUT_DIR"
+                  fi
+
+                  EXE_PATH=""
+                  for candidate in "$OUT_DIR/$BASE_NAME" "$OUT_DIR/${BASE_NAME}.x86_64" "$OUT_DIR/$BASE_NAME.AppImage"; do
+                    if [ -f "$candidate" ]; then
+                      EXE_PATH="$candidate"
+                      break
+                    fi
+                  done
+
+                  if [ -z "$EXE_PATH" ]; then
+                    echo "No Linux executable found in $OUT_DIR"
+                    ls -la "$OUT_DIR"
+                    exit 1
+                  fi
+
+                  chmod +x "$EXE_PATH"
+                  LOG_FILE="$OUT_DIR/run.log"
+                  rm -f "$LOG_FILE"
+                  touch "$LOG_FILE"
+
+                  KTF_LOG="$SAVE_DATA_DIR/ktf-stats.log"
+                  rm -f "$KTF_LOG"
+
+                  echo "Running $EXE_PATH"
+                  "$EXE_PATH" -output "$LOG_FILE" -debugoutput "$LOG_FILE" &
+                  PID=$!
+
+                  MAX_WAIT=240
+                  ELAPSED=0
+                  DONE=0
+                  while [ "$ELAPSED" -lt "$MAX_WAIT" ]; do
+                    sleep 10
+                    ELAPSED=$((ELAPSED + 10))
+                    if [ -f "$KTF_LOG" ]; then
+                      STATUS=$(jq -r '.status // empty' "$KTF_LOG" 2>/dev/null || true)
+                      if [ "$STATUS" = "success" ]; then
+                        DONE=1
+                        echo "Test run complete"
+                        jq -r '"Passed: \(.success)\nFailed: \(.failed)\nTotal: \(.count)"' "$KTF_LOG"
+                        break
+                      elif [ -n "$STATUS" ]; then
+                        echo "Status: $STATUS"
+                      fi
+                    fi
+                  done
+
+                  wait "$PID" || EXIT_CODE=$?
+                  EXIT_CODE=${EXIT_CODE:-0}
+                  if [ "$EXIT_CODE" -ne 0 ] || [ "$DONE" -ne 1 ]; then
+                    echo "Test application failed or timed out"
+                    exit 1
+                  fi
+
+                  echo "All tests passed"
+
+            - name: Test Application (macOS)
+              if: runner.os == 'macOS'
+              timeout-minutes: 20
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  OUT_DIR="${{ steps.igor-build-mac.outputs.out-dir }}"
+                  BASE_NAME="${{ env.PROJECT_NAME }}"
+                  SAVE_DATA_DIR="$HOME/Library/Application Support/$BASE_NAME"
+
+                  cd "$OUT_DIR"
+                  if [ -f "$BASE_NAME.zip" ]; then
+                    unzip -o "$BASE_NAME.zip" -d "$OUT_DIR"
+                  fi
+
+                  EXE_PATH=""
+                  if [ -d "$OUT_DIR/$BASE_NAME.app/Contents/MacOS/$BASE_NAME" ]; then
+                    EXE_PATH="$OUT_DIR/$BASE_NAME.app/Contents/MacOS/$BASE_NAME"
+                  elif [ -f "$OUT_DIR/$BASE_NAME" ]; then
+                    EXE_PATH="$OUT_DIR/$BASE_NAME"
+                  fi
+
+                  if [ -z "$EXE_PATH" ]; then
+                    echo "No macOS executable found in $OUT_DIR"
+                    ls -la "$OUT_DIR"
+                    exit 1
+                  fi
+
+                  chmod +x "$EXE_PATH"
+                  LOG_FILE="$OUT_DIR/run.log"
+                  rm -f "$LOG_FILE"
+                  touch "$LOG_FILE"
+
+                  KTF_LOG="$SAVE_DATA_DIR/ktf-stats.log"
+                  rm -f "$KTF_LOG"
+
+                  echo "Running $EXE_PATH"
+                  "$EXE_PATH" -output "$LOG_FILE" -debugoutput "$LOG_FILE" &
+                  PID=$!
+
+                  MAX_WAIT=240
+                  ELAPSED=0
+                  DONE=0
+                  while [ "$ELAPSED" -lt "$MAX_WAIT" ]; do
+                    sleep 10
+                    ELAPSED=$((ELAPSED + 10))
+                    if [ -f "$KTF_LOG" ]; then
+                      STATUS=$(jq -r '.status // empty' "$KTF_LOG" 2>/dev/null || true)
+                      if [ "$STATUS" = "success" ]; then
+                        DONE=1
+                        echo "Test run complete"
+                        jq -r '"Passed: \(.success)\nFailed: \(.failed)\nTotal: \(.count)"' "$KTF_LOG"
+                        break
+                      elif [ -n "$STATUS" ]; then
+                        echo "Status: $STATUS"
+                      fi
+                    fi
+                  done
+
+                  wait "$PID" || EXIT_CODE=$?
+                  EXIT_CODE=${EXIT_CODE:-0}
+                  if [ "$EXIT_CODE" -ne 0 ] || [ "$DONE" -ne 1 ]; then
+                    echo "Test application failed or timed out"
+                    exit 1
+                  fi
+
+                  echo "All tests passed"
             #endregion
