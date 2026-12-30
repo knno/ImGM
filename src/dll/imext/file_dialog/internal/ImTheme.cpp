@@ -1,25 +1,22 @@
+// NOTE: Modified for ImGM
+
 #include "ImTheme.h"
 #include <imgui.h>
 #include "libs/apifilesystem/filesystem.hpp"
 #include <clocale>
-#include <cstdlib>
-#include <string>
-
 #if defined(_WIN32)
 #include <windows.h>
 #include <dwmapi.h>
 #elif (defined(__APPLE__) && defined(__MACH__))
 #include <AppKit/AppKit.h>
-#elif ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
+#elif (defined(__linux__) && !defined(__ANDROID__))
 #include <gio/gio.h>
 #include <gtk/gtk.h>
 #endif
-
 #if (defined(_WIN32) && defined(_MSC_VER))
 #pragma comment(lib, "dwmapi.lib")
 #pragma comment(lib, "advapi32.lib")
 #endif
-
 #if defined(_WIN32)
 #ifndef DWMWA_USE_IMMERSIVE_DARK_MODE
 #define DWMWA_USE_IMMERSIVE_DARK_MODE 20
@@ -34,34 +31,6 @@ namespace {
     float blue;
   } RGBValues;
 
-  RGBValues GetWindowColorForMode(ImTheme::ThemeMode theme) {
-    RGBValues result = { 0.0f, 0.0f, 0.0f };
-    if (theme == ImTheme::ThemeMode::Light) {
-      result.red = (float)(243.0f / 255.0f);
-      result.green = (float)(243.0f / 255.0f);
-      result.blue = (float)(243.0f / 255.0f);
-      return result;
-    }
-    result.red = (float)(32.0f / 255.0f);
-    result.green = (float)(32.0f / 255.0f);
-    result.blue = (float)(32.0f / 255.0f);
-    return result;
-  }
-
-  RGBValues GetTextColorForMode(ImTheme::ThemeMode theme) {
-    RGBValues result = { 0.0f, 0.0f, 0.0f };
-    if (theme == ImTheme::ThemeMode::Light) {
-      result.red = (float)(0.0f / 255.0f);
-      result.green = (float)(0.0f / 255.0f);
-      result.blue = (float)(0.0f / 255.0f);
-      return result;
-    }
-    result.red = (float)(255.0f / 255.0f);
-    result.green = (float)(255.0f / 255.0f);
-    result.blue = (float)(255.0f / 255.0f);
-    return result;
-  }
-
   #if defined(_WIN32)
   BOOL isLightTheme() {
     DWORD value = 1;
@@ -71,45 +40,54 @@ namespace {
     return result;
   }
 
-  void SwitchToDarkThemeRelativeToCurrentTheme(HWND hWnd) {
-    BOOL isDarkTheme = !isLightTheme();
+  void SwitchThemeRelativeToMode(HWND hWnd, ImTheme::ThemeMode theme) {
+    BOOL isDarkTheme = (theme == ImTheme::ThemeMode::Dark);
     DwmSetWindowAttribute(hWnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &isDarkTheme, sizeof(isDarkTheme));
   }
 
+  ImTheme::ThemeMode imTheme = ImTheme::ThemeMode::Light;
   BOOL CALLBACK EnumWindowsProc(HWND hWnd, LPARAM lParam) {
     DWORD hWndProcessId = 0;
     GetWindowThreadProcessId(hWnd, &hWndProcessId);
     if (hWndProcessId == GetCurrentProcessId()) {
-      SwitchToDarkThemeRelativeToCurrentTheme(hWnd);
+      SwitchThemeRelativeToMode(hWnd, imTheme);
     }
     return TRUE;
   }
 
-  RGBValues GetWindowColor() {
+  RGBValues GetWindowColorForMode(ImTheme::ThemeMode theme) {
     RGBValues result = { 0.0f, 0.0f, 0.0f };
-    if (isLightTheme()) {
+    if (theme == ImTheme::ThemeMode::Light) {
       result.red = (float)(243.0f / 255.0f);
       result.green = (float)(243.0f / 255.0f);
       result.blue = (float)(243.0f / 255.0f);
+      imTheme = ImTheme::ThemeMode::Light;
+      EnumWindows(EnumWindowsProc, 0);
       return result;
     }
     result.red = (float)(32.0f / 255.0f);
     result.green = (float)(32.0f / 255.0f);
     result.blue = (float)(32.0f / 255.0f);
+    imTheme = ImTheme::ThemeMode::Dark;
+    EnumWindows(EnumWindowsProc, 0);
     return result;
   }
 
-  RGBValues GetTextColor() {
+  RGBValues GetTextColorForMode(ImTheme::ThemeMode theme) {
     RGBValues result = { 0.0f, 0.0f, 0.0f };
-    if (isLightTheme()) {
+    if (theme == ImTheme::ThemeMode::Light) {
       result.red = (float)(0.0f / 255.0f);
       result.green = (float)(0.0f / 255.0f);
       result.blue = (float)(0.0f / 255.0f);
+      imTheme = ImTheme::ThemeMode::Light;
+      EnumWindows(EnumWindowsProc, 0);
       return result;
     }
     result.red = (float)(255.0f / 255.0f);
     result.green = (float)(255.0f / 255.0f);
     result.blue = (float)(255.0f / 255.0f);
+    imTheme = ImTheme::ThemeMode::Dark;
+    EnumWindows(EnumWindowsProc, 0);
     return result;
   }
 
@@ -136,42 +114,45 @@ namespace {
     return [matched isEqualToString:NSAppearanceNameDarkAqua];
   }
 
-  RGBValues GetWindowColor() {
-    @autoreleasepool {
-      [NSApplication sharedApplication];
-      __block RGBValues result = { 0.0f, 0.0f, 0.0f };
-      __block CGFloat red = 0.0f, green = 0.0f, blue = 0.0f, alpha = 1.0f;
-      [NSApp.effectiveAppearance performAsCurrentDrawingAppearance:^{
-        NSColor *windowColor = [NSColor windowBackgroundColor];
-        NSColor *rgbColor = [windowColor colorUsingColorSpace:[NSColorSpace sRGBColorSpace]];
-        if (rgbColor) {
-          [rgbColor getRed:&red green:&green blue:&blue alpha:&alpha];
-        }
-      }];
-      result.red = (float)red;
-      result.green = (float)green;
-      result.blue = (float)blue;
-      return result;
+  void SwitchThemeRelativeToMode(ImTheme::ThemeMode theme) {
+    [NSApplication sharedApplication];
+    if (theme == ImTheme::ThemeMode::Light) {
+      NSApp.appearance = [NSAppearance appearanceNamed:NSAppearanceNameAqua];
+    } else {
+      NSApp.appearance = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
     }
   }
 
-  RGBValues GetTextColor() {
-    @autoreleasepool {
-      [NSApplication sharedApplication];
-      __block RGBValues result = { 0.0f, 0.0f, 0.0f };
-      __block CGFloat red = 0.0f, green = 0.0f, blue = 0.0f, alpha = 1.0f;
-      [NSApp.effectiveAppearance performAsCurrentDrawingAppearance:^{
-        NSColor *textColor = [NSColor labelColor];
-        NSColor *rgbColor = [textColor colorUsingColorSpace:[NSColorSpace sRGBColorSpace]];
-        if (rgbColor) {
-          [rgbColor getRed:&red green:&green blue:&blue alpha:&alpha];
-        }
-      }];
-      result.red = (float)red;
-      result.green = (float)green;
-      result.blue = (float)blue;
+  RGBValues GetWindowColorForMode(ImTheme::ThemeMode theme) {
+    RGBValues result = { 0.0f, 0.0f, 0.0f };
+    if (theme == ImTheme::ThemeMode::Light) {
+      result.red = (float)(255.0f / 255.0f);
+      result.green = (float)(255.0f / 255.0f);
+      result.blue = (float)(255.0f / 255.0f);
+      SwitchThemeRelativeToMode(theme);
       return result;
     }
+    result.red = (float)(50.0f / 255.0f);
+    result.green = (float)(50.0f / 255.0f);
+    result.blue = (float)(50.0f / 255.0f);
+    SwitchThemeRelativeToMode(theme);
+    return result;
+  }
+
+  RGBValues GetTextColorForMode(ImTheme::ThemeMode theme) {
+    RGBValues result = { 0.0f, 0.0f, 0.0f };
+    if (theme == ImTheme::ThemeMode::Light) {
+      result.red = (float)(0.0f / 255.0f);
+      result.green = (float)(0.0f / 255.0f);
+      result.blue = (float)(0.0f / 255.0f);
+      SwitchThemeRelativeToMode(theme);
+      return result;
+    }
+    result.red = (float)(255.0f / 255.0f);
+    result.green = (float)(255.0f / 255.0f);
+    result.blue = (float)(255.0f / 255.0f);
+    SwitchThemeRelativeToMode(theme);
+    return result;
   }
 
   RGBValues GetAccentColor() {
@@ -192,7 +173,7 @@ namespace {
       return result;
     }
   }
-  #elif ((defined(__linux__) && !defined(__ANDROID__)) || (defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)) || defined(__sun))
+  #elif (defined(__linux__) && !defined(__ANDROID__))
   bool gtkinit = false;
   bool gtkok = false;
 
@@ -229,8 +210,19 @@ namespace {
     return is_dark;
   }
 
-  RGBValues GetWindowColor() {
-    bool isLightTheme = !isDarkTheme();
+  void SwitchThemeRelativeToMode(ImTheme::ThemeMode theme) {
+    if (!ensureGtk()) {
+      return;
+    }
+    gtkinit = true;
+    GtkSettings *settings = gtk_settings_get_default();
+    if (settings) {
+      g_object_set(settings, "gtk-application-prefer-dark-theme", (theme == ImTheme::ThemeMode::Dark) ? TRUE : FALSE, nullptr);
+    }
+  }
+
+  RGBValues GetWindowColorForMode(ImTheme::ThemeMode theme) {
+    bool isLightTheme = (theme == ImTheme::ThemeMode::Light);
     RGBValues result = { 0.0f, 0.0f, 0.0f };
     GdkRGBA rgbColor = { 0.0f, 0.0f, 0.0f, 1.0f };
     if (isLightTheme) gdk_rgba_parse(&rgbColor, "#fafafb");
@@ -238,11 +230,12 @@ namespace {
     result.red = (float)rgbColor.red;
     result.green = (float)rgbColor.green;
     result.blue = (float)rgbColor.blue;
+    SwitchThemeRelativeToMode(theme);
     return result;
   }
 
-  RGBValues GetTextColor() {
-    bool isLightTheme = !isDarkTheme();
+  RGBValues GetTextColorForMode(ImTheme::ThemeMode theme) {
+    bool isLightTheme = (theme == ImTheme::ThemeMode::Light);
     RGBValues result = { 0.0f, 0.0f, 0.0f };
     GdkRGBA rgbColor = { 0.0f, 0.0f, 0.0f, 1.0f };
     if (isLightTheme) gdk_rgba_parse(&rgbColor, "#000006cc");
@@ -250,6 +243,7 @@ namespace {
     result.red = (float)rgbColor.red;
     result.green = (float)rgbColor.green;
     result.blue = (float)rgbColor.blue;
+    SwitchThemeRelativeToMode(theme);
     return result;
   }
 
@@ -263,6 +257,7 @@ namespace {
       result.blue = (float)rgbColor.blue;
       return result;
     }
+    gtkinit = true;
     GtkStyleContext *ctx = gtk_style_context_new();
     GtkWidgetPath *path = gtk_widget_path_new();
     gtk_widget_path_append_type(path, GTK_TYPE_WINDOW);
@@ -414,9 +409,6 @@ namespace ImTheme {
     static ImVec3 color_for_body = ImVec3(body_0, body_1, body_2);
     static ImVec3 color_for_pops = ImVec3(pops_0, pops_1, pops_2);
     imgui_easy_theming(color_for_text, color_for_head, color_for_area, color_for_body, color_for_pops);
-    #if defined(_WIN32)
-    EnumWindows(EnumWindowsProc, 0);
-    #endif
   }
 
 } // namespace ImTheme
